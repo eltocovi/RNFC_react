@@ -6,10 +6,13 @@ import type { GoleadorTorneo, PartidoTorneo, PosicionTorneo, ResultadoTorneo } f
 
 // Ligas y jugadores desde la API pública de ESPN (sin key).
 // El navegador pide a /espn/... y el proxy de Vite lo reenvía a ESPN_API_URL (.env).
+// Slugs de ESPN de cada competición (se pueden cambiar en el .env)
 export const LIGA_ESPN = import.meta.env.VITE_ESPN_LIGA || 'chi.1';
+export const COPA_CHILE_ESPN = import.meta.env.VITE_ESPN_COPA_CHILE || 'chi.copa_chi';
+export const SUPERCOPA_ESPN = import.meta.env.VITE_ESPN_SUPERCOPA || 'chi.super_cup';
 
-const URL_SITIO = `/espn/site/v2/sports/soccer/${LIGA_ESPN}`;
-const URL_TABLA = `/espn/v2/sports/soccer/${LIGA_ESPN}/standings`;
+const urlSitio = (liga: string) => `/espn/site/v2/sports/soccer/${liga}`;
+const urlTabla = (liga: string) => `/espn/v2/sports/soccer/${liga}/standings`;
 
 // Clubes de ESPN que tienen ficha local en /clubs/:id (id ESPN -> id en db.json)
 const CLUB_LOCAL_POR_ESPN: Record<string, number> = {
@@ -74,7 +77,7 @@ interface RespuestaPlantel {
 interface CompetidorEspn {
   homeAway: 'home' | 'away';
   score?: { displayValue: string };
-  team: { id: string; shortDisplayName: string };
+  team: { id: string; displayName: string; shortDisplayName: string };
 }
 
 interface EventoEspn {
@@ -82,7 +85,7 @@ interface EventoEspn {
   date: string;
   competitions: {
     venue?: { fullName: string };
-    status: { type: { state: 'pre' | 'in' | 'post'; completed: boolean } };
+    status: { type: { state: 'pre' | 'in' | 'post'; completed: boolean; shortDetail?: string } };
     competitors: CompetidorEspn[];
   }[];
 }
@@ -116,29 +119,29 @@ function pedir<T>(url: string): Promise<T> {
   return peticion;
 }
 
-async function obtenerEquipos(): Promise<EquipoEspn[]> {
-  const respuesta = await pedir<RespuestaEquipos>(`${URL_SITIO}/teams`);
+async function obtenerEquipos(liga: string): Promise<EquipoEspn[]> {
+  const respuesta = await pedir<RespuestaEquipos>(`${urlSitio(liga)}/teams`);
   return respuesta.sports[0]?.leagues[0]?.teams.map((item) => item.team) ?? [];
 }
 
-async function obtenerPlanteles(): Promise<{ equipo: EquipoEspn; atletas: AtletaEspn[] }[]> {
-  const equipos = await obtenerEquipos();
+async function obtenerPlanteles(liga: string): Promise<{ equipo: EquipoEspn; atletas: AtletaEspn[] }[]> {
+  const equipos = await obtenerEquipos(liga);
   return Promise.all(
     equipos.map(async (equipo) => {
-      const plantel = await pedir<RespuestaPlantel>(`${URL_SITIO}/teams/${equipo.id}/roster`);
+      const plantel = await pedir<RespuestaPlantel>(`${urlSitio(liga)}/teams/${equipo.id}/roster`);
       return { equipo, atletas: plantel.athletes ?? [] };
     }),
   );
 }
 
 // Partidos jugados y por jugar de cada equipo, ordenados por fecha
-async function obtenerCalendarios(): Promise<{ equipo: EquipoEspn; eventos: EventoEspn[] }[]> {
-  const equipos = await obtenerEquipos();
+async function obtenerCalendarios(liga: string): Promise<{ equipo: EquipoEspn; eventos: EventoEspn[] }[]> {
+  const equipos = await obtenerEquipos(liga);
   return Promise.all(
     equipos.map(async (equipo) => {
       const [jugados, porJugar] = await Promise.all([
-        pedir<RespuestaCalendario>(`${URL_SITIO}/teams/${equipo.id}/schedule`),
-        pedir<RespuestaCalendario>(`${URL_SITIO}/teams/${equipo.id}/schedule?fixture=true`),
+        pedir<RespuestaCalendario>(`${urlSitio(liga)}/teams/${equipo.id}/schedule`),
+        pedir<RespuestaCalendario>(`${urlSitio(liga)}/teams/${equipo.id}/schedule?fixture=true`),
       ]);
       const porId = new Map(
         [...(jugados.events ?? []), ...(porJugar.events ?? [])].map((evento) => [evento.id, evento]),
@@ -147,6 +150,12 @@ async function obtenerCalendarios(): Promise<{ equipo: EquipoEspn; eventos: Even
       return { equipo, eventos };
     }),
   );
+}
+
+// ESPN corta algunos nombres cortos a 12 letras ("Deportes San"): en ese caso se usa el completo
+function nombreCorto(equipo: { displayName: string; shortDisplayName: string }): string {
+  const { displayName, shortDisplayName } = equipo;
+  return displayName.startsWith(shortDisplayName) ? displayName : shortDisplayName;
 }
 
 function estadistica(atleta: AtletaEspn, nombre: string): number {
@@ -174,7 +183,7 @@ function ultimosResultados(eventos: EventoEspn[], equipoId: string): ResultadoTo
 }
 
 function estadoPartido(estado: EventoEspn['competitions'][number]['status']['type']): string {
-  if (estado.completed) return 'Finalizado';
+  if (estado.completed) return estado.shortDetail?.includes('Pens') ? 'Finalizado (penales)' : 'Finalizado';
   if (estado.state === 'in') return 'En juego';
   if (estado.state === 'post') return 'Suspendido';
   return 'Programado';
@@ -182,18 +191,18 @@ function estadoPartido(estado: EventoEspn['competitions'][number]['status']['typ
 
 // API pública del servicio
 
-export async function obtenerClubesLiga(): Promise<Club[]> {
-  const equipos = await obtenerEquipos();
+export async function obtenerClubesLiga(liga = LIGA_ESPN): Promise<Club[]> {
+  const equipos = await obtenerEquipos(liga);
   return equipos.map((equipo) => ({
     id: Number(equipo.id),
     nombre: equipo.displayName,
-    nombreCorto: equipo.shortDisplayName,
+    nombreCorto: nombreCorto(equipo),
     escudo: equipo.logos?.[0]?.href ?? '',
   }));
 }
 
-export async function obtenerJugadoresLiga(): Promise<Jugador[]> {
-  const planteles = await obtenerPlanteles();
+export async function obtenerJugadoresLiga(liga = LIGA_ESPN): Promise<Jugador[]> {
+  const planteles = await obtenerPlanteles(liga);
   return planteles.flatMap(({ equipo, atletas }) =>
     atletas.flatMap((atleta): Jugador[] => {
       const posicion = POSICION_POR_CODIGO[atleta.position?.abbreviation ?? ''];
@@ -218,16 +227,20 @@ export async function obtenerJugadoresLiga(): Promise<Jugador[]> {
   );
 }
 
-// Estadísticas de la temporada de cada jugador que haya jugado al menos un partido
-export async function obtenerEstadisticasLiga(competicionId: number): Promise<EstadisticaJugador[]> {
-  const planteles = await obtenerPlanteles();
+// Estadísticas de la temporada de cada jugador que haya jugado al menos un partido.
+// En las copas ESPN entrega los números de esa copa; en la Supercopa no hay datos de jugadores
+export async function obtenerEstadisticasLiga(
+  competicionId: number,
+  liga = LIGA_ESPN,
+): Promise<EstadisticaJugador[]> {
+  const planteles = await obtenerPlanteles(liga);
   return planteles.flatMap(({ equipo, atletas }) =>
     atletas
       .map((atleta) => ({
         id: Number(atleta.id),
         competicionId,
         jugador: atleta.displayName,
-        club: equipo.shortDisplayName,
+        club: nombreCorto(equipo),
         partidos: estadistica(atleta, 'appearances'),
         goles: estadistica(atleta, 'totalGoals'),
         asistencias: estadistica(atleta, 'goalAssists'),
@@ -238,11 +251,11 @@ export async function obtenerEstadisticasLiga(competicionId: number): Promise<Es
   );
 }
 
-export async function obtenerPosicionesLiga(): Promise<PosicionTorneo[]> {
+export async function obtenerPosicionesLiga(liga = LIGA_ESPN): Promise<PosicionTorneo[]> {
   const [tabla, equipos, calendarios] = await Promise.all([
-    pedir<RespuestaTabla>(URL_TABLA),
-    obtenerEquipos(),
-    obtenerCalendarios(),
+    pedir<RespuestaTabla>(urlTabla(liga)),
+    obtenerEquipos(liga),
+    obtenerCalendarios(liga),
   ]);
   const equiposPorId = new Map(equipos.map((equipo) => [equipo.id, equipo]));
   const eventosPorEquipo = new Map(calendarios.map((c) => [c.equipo.id, c.eventos]));
@@ -254,7 +267,7 @@ export async function obtenerPosicionesLiga(): Promise<PosicionTorneo[]> {
     return {
       id: Number(id),
       posicion: dato('rank') || indice + 1,
-      club: equiposPorId.get(id)?.shortDisplayName ?? entrada.team.displayName,
+      club: nombreCorto(equiposPorId.get(id) ?? { ...entrada.team, shortDisplayName: entrada.team.displayName }),
       abreviatura: entrada.team.abbreviation,
       clubId: CLUB_LOCAL_POR_ESPN[id],
       pj: dato('gamesPlayed'),
@@ -270,21 +283,24 @@ export async function obtenerPosicionesLiga(): Promise<PosicionTorneo[]> {
 }
 
 // ESPN no informa la jornada: se usa el número de partido del equipo local en la temporada
-export async function obtenerPartidosLiga(): Promise<PartidoTorneo[]> {
-  const calendarios = await obtenerCalendarios();
-  const partidos: PartidoTorneo[] = [];
+export async function obtenerPartidosLiga(liga = LIGA_ESPN): Promise<PartidoTorneo[]> {
+  const calendarios = await obtenerCalendarios(liga);
+  const partidos = new Map<number, PartidoTorneo>();
 
   for (const { equipo, eventos } of calendarios) {
     eventos.forEach((evento, indice) => {
       const competicion = evento.competitions[0];
       const local = competicion?.competitors.find((c) => c.homeAway === 'home');
       const visita = competicion?.competitors.find((c) => c.homeAway === 'away');
-      // Cada partido se registra una vez, desde el calendario del local
-      if (!competicion || !local || !visita || local.team.id !== equipo.id) return;
+      if (!competicion || !local || !visita) return;
+      // Cada partido queda una vez. Manda el calendario del local; en las copas el local
+      // puede no estar en la lista de equipos y entonces se usa el del rival
+      const id = Number(evento.id);
+      if (partidos.has(id) && local.team.id !== equipo.id) return;
 
       const tipo = competicion.status.type;
-      partidos.push({
-        id: Number(evento.id),
+      partidos.set(id, {
+        id,
         jornada: indice + 1,
         fecha: new Date(evento.date).toLocaleString('es-CL', {
           weekday: 'long',
@@ -294,19 +310,19 @@ export async function obtenerPartidosLiga(): Promise<PartidoTorneo[]> {
           minute: '2-digit',
         }),
         estado: estadoPartido(tipo),
-        local: local.team.shortDisplayName,
-        visita: visita.team.shortDisplayName,
+        local: nombreCorto(local.team),
+        visita: nombreCorto(visita.team),
         marcador: tipo.state === 'pre' ? 'vs' : `${goles(local)} - ${goles(visita)}`,
         estadio: competicion.venue?.fullName ?? 'Por confirmar',
       });
     });
   }
 
-  return partidos;
+  return [...partidos.values()];
 }
 
-export async function obtenerGoleadoresLiga(limite = 10): Promise<GoleadorTorneo[]> {
-  const jugadores = await obtenerJugadoresLiga();
+export async function obtenerGoleadoresLiga(liga = LIGA_ESPN, limite = 10): Promise<GoleadorTorneo[]> {
+  const jugadores = await obtenerJugadoresLiga(liga);
   return jugadores
     .filter((jugador) => jugador.goles > 0)
     .sort((a, b) => b.goles - a.goles)

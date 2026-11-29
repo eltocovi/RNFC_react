@@ -5,9 +5,11 @@ import {
   ID_LIGA_PRIMERA,
   obtenerCompeticiones,
   obtenerEstadisticasPorCompeticion,
+  obtenerPartidosPorCompeticion,
 } from '../services/estadisticas';
 import { CATEGORIAS_RANKING } from '../types/Estadistica';
 import type { Competicion, EstadisticaJugador } from '../types/Estadistica';
+import type { PartidoTorneo } from '../types/Torneo';
 import { calcularRanking, obtenerLider, ordenarPor } from '../utils/estadisticas';
 import type { CampoNumerico } from '../utils/estadisticas';
 
@@ -33,6 +35,8 @@ export default function PaginaEstadisticas() {
 
   const [competiciones, setCompeticiones] = useState<Competicion[]>([]);
   const [estadisticas, setEstadisticas] = useState<EstadisticaJugador[]>([]);
+  // Solo se cargan si la competición no tiene estadísticas de jugadores (ej. Supercopa)
+  const [partidos, setPartidos] = useState<PartidoTorneo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
@@ -52,9 +56,12 @@ export default function PaginaEstadisticas() {
           obtenerCompeticiones(),
           obtenerEstadisticasPorCompeticion(competicionId),
         ]);
+        const datosPartidos =
+          datosEstadisticas.length === 0 ? await obtenerPartidosPorCompeticion(competicionId) : [];
         if (!activo) return;
         setCompeticiones(datosCompeticiones);
         setEstadisticas(datosEstadisticas);
+        setPartidos(datosPartidos);
         setError(null);
       } catch (e) {
         if (!activo) return;
@@ -156,7 +163,47 @@ export default function PaginaEstadisticas() {
           </p>
         )}
 
-        {!cargando && !error && competicion && (
+        {!cargando && !error && competicion && estadisticas.length === 0 && (
+          <section
+            aria-labelledby="titulo-resultados"
+            className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5"
+          >
+            <h2 id="titulo-resultados" className="font-display text-3xl uppercase tracking-wide text-slate-900">
+              Resultados · {competicion.nombre}
+            </h2>
+            <p className="mt-1 text-xs text-slate-400">
+              ESPN no entrega estadísticas de jugadores para esta competición, solo sus partidos.
+            </p>
+            {partidos.length === 0 ? (
+              <p className="mt-5 rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+                No hay partidos registrados en esta temporada.
+              </p>
+            ) : (
+              <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {partidos.map((partido) => (
+                  <article key={partido.id} className="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
+                    <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-slate-500">{partido.fecha}</span>
+                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        {partido.estado}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 px-1 py-1 text-sm">
+                      <span className="w-2/5 font-bold text-slate-800">{partido.local}</span>
+                      <span className="rounded border border-slate-200 bg-white px-2.5 py-1 font-black text-slate-900 shadow-sm">
+                        {partido.marcador}
+                      </span>
+                      <span className="w-2/5 text-right font-bold text-slate-800">{partido.visita}</span>
+                    </div>
+                    <p className="mt-2 text-center text-[10px] text-slate-400">{partido.estadio}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {!cargando && !error && competicion && estadisticas.length > 0 && (
           <>
             <section aria-label="Jugadores destacados" className="grid gap-4 md:grid-cols-3">
               {DESTACADOS.map((destacado) => {
