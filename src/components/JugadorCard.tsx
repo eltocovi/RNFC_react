@@ -41,9 +41,11 @@ export default function JugadorCard({ jugador, onSeleccionar, seleccionado = fal
         <dt className="text-slate-500">Nacionalidad</dt>
         <dd className="text-right font-semibold">{jugador.nacionalidad}</dd>
         <dt className="text-slate-500">Edad</dt>
-        <dd className="text-right font-semibold">{calcularEdad(jugador.fechaNacimiento)} años</dd>
+        <dd className="text-right font-semibold">
+          {jugador.fechaNacimiento ? `${calcularEdad(jugador.fechaNacimiento)} años` : 'Sin dato'}
+        </dd>
         <dt className="text-slate-500">Pie dominante</dt>
-        <dd className="text-right font-semibold">{jugador.pieDominante}</dd>
+        <dd className="text-right font-semibold">{jugador.pieDominante ?? 'Sin dato'}</dd>
         <dt className="text-slate-500">Partidos jugados</dt>
         <dd className="text-right font-semibold">{jugador.partidos}</dd>
       </dl>

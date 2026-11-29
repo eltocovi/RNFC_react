@@ -17,18 +17,14 @@ const COLUMNAS: { campo: CampoNumerico; corto: string; largo: string }[] = [
   { campo: 'asistencias', corto: 'A', largo: 'Asistencias' },
   { campo: 'amarillas', corto: 'TA', largo: 'Tarjetas amarillas' },
   { campo: 'rojas', corto: 'TR', largo: 'Tarjetas rojas' },
-  { campo: 'valoracion', corto: 'VAL', largo: 'Valoración promedio' },
 ];
 
+// ESPN no entrega valoración: el tercer destacado es quien jugó más partidos
 const DESTACADOS: { campo: CampoNumerico; titulo: string; unidad: string }[] = [
   { campo: 'goles', titulo: 'Máximo goleador', unidad: 'Goles' },
   { campo: 'asistencias', titulo: 'Máximo asistidor', unidad: 'Asistencias' },
-  { campo: 'valoracion', titulo: 'Jugador más valorado', unidad: 'Valoración' },
+  { campo: 'partidos', titulo: 'Más partidos jugados', unidad: 'Partidos' },
 ];
-
-function formatearValor(campo: CampoNumerico, valor: number): string {
-  return campo === 'valoracion' ? valor.toFixed(2) : String(valor);
-}
 
 export default function PaginaEstadisticas() {
   const [parametros, setParametros] = useSearchParams();
@@ -181,7 +177,7 @@ export default function PaginaEstadisticas() {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-display text-5xl leading-none text-rnfc-navy">
-                        {lider ? formatearValor(destacado.campo, lider[destacado.campo]) : '—'}
+                        {lider ? lider[destacado.campo] : '—'}
                       </p>
                       <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-slate-400">
                         {destacado.unidad}
@@ -287,7 +283,7 @@ export default function PaginaEstadisticas() {
                                 orden === columna.campo ? 'font-extrabold text-rnfc-navy' : ''
                               }`}
                             >
-                              {formatearValor(columna.campo, fila[columna.campo])}
+                              {fila[columna.campo]}
                             </td>
                           ))}
                         </tr>

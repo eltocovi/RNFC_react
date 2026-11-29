@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { obtenerClubes } from '../services/clubes';
-import { obtenerJugadores } from '../services/jugadores';
+import { obtenerClubesLiga as obtenerClubes, obtenerJugadoresLiga as obtenerJugadores } from '../services/espn';
 import type { Club } from '../types/Club';
 import type { Jugador, JugadorConClub, Posicion } from '../types/Jugador';
 import {

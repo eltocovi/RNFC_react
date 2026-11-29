@@ -1,8 +1,10 @@
 interface Props {
   jornada: number;
+  totalJornadas: number;
+  totalClubes: number;
 }
 
-export function TournamentBanner({ jornada }: Props) {
+export function TournamentBanner({ jornada, totalJornadas, totalClubes }: Props) {
   return (
     <section
       className="relative rounded-2xl overflow-hidden shadow-xl text-white p-6 sm:p-9 bg-linear-to-r from-[#ba1325] via-[#851020] to-[#25101a]"
@@ -44,7 +46,7 @@ export function TournamentBanner({ jornada }: Props) {
                 Jornada Actual
               </span>
               <span className="text-sm font-bold text-white tracking-wide">
-                Fecha {jornada} de 30
+                Fecha {jornada} de {totalJornadas}
               </span>
             </div>
             <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
@@ -52,7 +54,7 @@ export function TournamentBanner({ jornada }: Props) {
                 Equipos Participantes
               </span>
               <span className="text-sm font-bold text-white tracking-wide">
-                16 Clubes
+                {totalClubes} Clubes
               </span>
             </div>
             <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
