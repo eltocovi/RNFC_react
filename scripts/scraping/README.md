@@ -9,12 +9,24 @@ Dos scripts de Node que leen Wikipedia en español y guardan los datos en JSON d
 
 Conviene correr primero `scraping:ligas`, porque `scraping:perfiles` usa sus planteles.
 
+## Seed del backend
+
+Estos JSON son el seed del backend (`RNFC_Backend_Monolito`, ver su README): su `WikipediaSeeder` los carga en MySQL. Para actualizarlos, se generan directo en la carpeta `seed` del backend:
+
+```powershell
+npm run scraping:ligas -- --salida ..\RNFC_Backend_Monolito\src\main\resources\seed
+npm run scraping:perfiles -- --salida ..\RNFC_Backend_Monolito\src\main\resources\seed
+```
+
+Cada club y cada jugador trae un `codigo` estable (sale del título de su artículo en Wikipedia; los equipos femeninos tienen artículo propio). El seed lo usa para actualizar las filas sin duplicarlas.
+
 ## Opciones
 
 ```bash
 npm run scraping:ligas -- --temporada 2026   # otra temporada (por defecto, el año actual)
 npm run scraping:ligas -- --liga 2           # solo una liga (2 Ascenso, 3 Femenina, 4 Segunda, 7 Copa de la Liga)
 npm run scraping:ligas -- --sin-planteles    # sin leer los artículos de los clubes (más rápido)
+npm run scraping:ligas -- --salida carpeta   # dónde escribir los JSON (por defecto data/)
 npm run scraping:perfiles -- --limite 50     # solo los primeros 50 jugadores, para probar
 npm run scraping:ligas -- --refrescar        # ignora la caché y vuelve a descargar todo
 ```
@@ -47,10 +59,10 @@ Variables de entorno opcionales:
   "temporada": 2026,
   "ligas": [
     {
-      "id": 2, "nombre": "Liga de Ascenso", "tipo": "Liga",
+      "id": 2, "nombre": "Liga de Ascenso", "tipo": "Liga", "genero": "masculino",
       "fuente": { "titulo": "...", "url": "...", "licencia": "CC BY-SA 4.0" },
       "campeon": { "club": "Cobreloa", "clubId": "cobreloa" },
-      "clubes": [{ "id": "cobreloa", "nombre": "Cobreloa", "entrenador": "...", "estadio": "...", "capacidad": 12102 }],
+      "clubes": [{ "codigo": "club-de-deportes-cobreloa", "id": "cobreloa", "nombre": "Cobreloa", "entrenador": "...", "estadio": "...", "capacidad": 12102 }],
       "posiciones": [{ "grupo": "Clasificación", "posicion": 1, "clubId": "cobreloa", "pj": 30, "puntos": 57, "ultimosResultados": ["V", "E"] }],
       "partidos": [{ "fase": "Resultados / Primera rueda", "jornada": 1, "fecha": "2026-02-20", "local": "...", "visita": "...", "marcador": "1 - 1", "estado": "Finalizado" }],
       "goleadores": [{ "posicion": 1, "jugador": "Gustavo Gotti", "jugadorId": "gustavo-gotti", "club": "Cobreloa", "goles": 19 }],
@@ -71,6 +83,7 @@ Variables de entorno opcionales:
       "id": "gustavo-gotti", "nombre": "Gustavo Gotti", "fechaNacimiento": "1993-10-20",
       "lugarNacimiento": "Córdoba, Argentina", "nacionalidades": ["Argentina", "Chile"],
       "altura": 1.8, "peso": 82, "posicion": "Delantero", "dorsal": 11, "club": "Cobreloa",
+      "clubCodigo": "club-de-deportes-cobreloa",
       "competiciones": [{ "id": 2, "nombre": "Liga de Ascenso" }],
       "trayectoria": [{ "club": "O'Higgins", "desde": 2017, "hasta": 2021, "actual": false, "prestamo": false }],
       "resumen": "Primer párrafo del artículo",

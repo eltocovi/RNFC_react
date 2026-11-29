@@ -1,8 +1,9 @@
 // Scraping de las ligas que la API de ESPN no cubre (Ascenso, Femenina, Segunda y Copa de la Liga).
 // Lee los artículos de temporada de Wikipedia en español y los artículos de cada club,
-// y guarda clubes, posiciones, partidos, goleadores y planteles en data/ligas.json
+// y guarda clubes, posiciones, partidos, goleadores y planteles en <salida>/ligas.json
+// (por defecto data/; el backend lo usa como seed)
 //
-// Uso: npm run scraping:ligas -- [--temporada 2026] [--liga 2] [--sin-planteles] [--refrescar]
+// Uso: npm run scraping:ligas -- [--temporada 2026] [--liga 2] [--sin-planteles] [--salida carpeta] [--refrescar]
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { resumenHttp } from './lib/http.mjs';
@@ -30,7 +31,8 @@ function argumento(nombre, porDefecto) {
 const TEMPORADA = Number(argumento('--temporada', new Date().getFullYear()));
 const SOLO_LIGA = argumento('--liga', null);
 const SIN_PLANTELES = process.argv.includes('--sin-planteles');
-const SALIDA = path.resolve(import.meta.dirname, '../../data/ligas.json');
+const CARPETA_SALIDA = path.resolve(argumento('--salida', path.join(import.meta.dirname, '../../data')));
+const SALIDA = path.join(CARPETA_SALIDA, 'ligas.json');
 
 // Mismos ids que las competiciones de db.json
 const LIGAS = [
@@ -401,7 +403,13 @@ async function scrapearLiga(liga) {
     goleador.jugadorId = jugador?.id ?? null;
   }
 
-  const clubes = registro.clubes.map(({ participante, ...club }) => ({ ...club, participante }));
+  // codigo: clave estable del club entre ligas y temporadas (la usa el seed del backend).
+  // Sale del título del artículo; los equipos femeninos tienen artículo propio "(femenino)"
+  const clubes = registro.clubes.map(({ participante, ...club }) => ({
+    codigo: slug(club.wikipedia ?? `${club.nombre}${liga.genero === 'femenino' ? ' femenino' : ''}`),
+    ...club,
+    participante,
+  }));
   const resumen = {
     clubes: clubes.filter((c) => c.participante).length,
     posiciones: posiciones.length,
@@ -415,6 +423,7 @@ async function scrapearLiga(liga) {
     id: liga.id,
     nombre: liga.nombre,
     tipo: liga.tipo,
+    genero: liga.genero,
     temporada: TEMPORADA,
     fuente: { titulo: articulo.titulo, url: articulo.url, licencia: LICENCIA_WIKIPEDIA },
     campeon: campeon ? { club: campeon.nombre, clubId: campeon.id } : null,

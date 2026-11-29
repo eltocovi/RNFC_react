@@ -1,5 +1,5 @@
 {
-  "generado": "2026-11-29T18:53:10.147Z",
+  "generado": "2026-11-29T20:47:20.176Z",
   "temporada": 2026,
   "fuente": "Wikipedia en español",
   "licencia": "CC BY-SA 4.0: al mostrar estos datos hay que citar a Wikipedia como fuente",
@@ -8,6 +8,7 @@
       "id": 2,
       "nombre": "Liga de Ascenso",
       "tipo": "Liga",
+      "genero": "masculino",
       "temporada": 2026,
       "fuente": {
         "titulo": "Liga de Ascenso de Chile 2026",
@@ -27,6 +28,7 @@
       },
       "clubes": [
         {
+          "codigo": "club-de-deportes-cobreloa",
           "id": "cobreloa",
           "nombre": "Cobreloa",
           "wikipedia": "Club de Deportes Cobreloa",
@@ -37,6 +39,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-provincial-curico-unido",
           "id": "curico-unido",
           "nombre": "Curicó Unido",
           "wikipedia": "Club de Deportes Provincial Curicó Unido",
@@ -47,6 +50,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-antofagasta",
           "id": "deportes-antofagasta",
           "nombre": "Deportes Antofagasta",
           "wikipedia": "Club de Deportes Antofagasta",
@@ -57,6 +61,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-copiapo",
           "id": "deportes-copiapo",
           "nombre": "Deportes Copiapó",
           "wikipedia": "Club de Deportes Copiapó",
@@ -67,6 +72,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-iquique",
           "id": "deportes-iquique",
           "nombre": "Deportes Iquique",
           "wikipedia": "Club de Deportes Iquique",
@@ -77,6 +83,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-puerto-montt",
           "id": "deportes-puerto-montt",
           "nombre": "Deportes Puerto Montt",
           "wikipedia": "Club de Deportes Puerto Montt",
@@ -87,6 +94,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-recoleta",
           "id": "deportes-recoleta",
           "nombre": "Deportes Recoleta",
           "wikipedia": "Club de Deportes Recoleta",
@@ -97,6 +105,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-santa-cruz",
           "id": "deportes-santa-cruz",
           "nombre": "Deportes Santa Cruz",
           "wikipedia": "Club de Deportes Santa Cruz",
@@ -107,6 +116,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-temuco",
           "id": "deportes-temuco",
           "nombre": "Deportes Temuco",
           "wikipedia": "Club de Deportes Temuco",
@@ -117,6 +127,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-magallanes",
           "id": "magallanes",
           "nombre": "Magallanes",
           "wikipedia": "Club Deportivo Magallanes",
@@ -127,6 +138,7 @@
           "participante": true
         },
         {
+          "codigo": "club-social-de-deportes-rangers",
           "id": "rangers",
           "nombre": "Rangers",
           "wikipedia": "Club Social de Deportes Rangers",
@@ -137,6 +149,7 @@
           "participante": true
         },
         {
+          "codigo": "san-luis-de-quillota",
           "id": "san-luis-de-quillota",
           "nombre": "San Luis de Quillota",
           "wikipedia": "San Luis de Quillota",
@@ -147,6 +160,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-san-marcos-de-arica",
           "id": "san-marcos-de-arica",
           "nombre": "San Marcos de Arica",
           "wikipedia": "Club Deportivo San Marcos de Arica",
@@ -157,6 +171,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-santiago-wanderers",
           "id": "santiago-wanderers",
           "nombre": "Santiago Wanderers",
           "wikipedia": "Club de Deportes Santiago Wanderers",
@@ -167,6 +182,7 @@
           "participante": true
         },
         {
+          "codigo": "union-espanola",
           "id": "union-espanola",
           "nombre": "Unión Española",
           "wikipedia": "Unión Española",
@@ -177,6 +193,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-union-san-felipe",
           "id": "union-san-felipe",
           "nombre": "Unión San Felipe",
           "wikipedia": "Club Deportivo Unión San Felipe",
@@ -10654,6 +10671,7 @@
       "id": 3,
       "nombre": "Liga Femenina",
       "tipo": "Liga",
+      "genero": "femenino",
       "temporada": 2026,
       "fuente": {
         "titulo": "Liga Femenina de Chile 2026",
@@ -10673,6 +10691,7 @@
       },
       "clubes": [
         {
+          "codigo": "club-social-y-deportivo-colo-colo-femenino",
           "id": "colo-colo",
           "nombre": "Colo-Colo",
           "wikipedia": "Club Social y Deportivo Colo-Colo (femenino)",
@@ -10683,6 +10702,7 @@
           "participante": true
         },
         {
+          "codigo": "coquimbo-unido-femenino",
           "id": "coquimbo-unido",
           "nombre": "Coquimbo Unido",
           "wikipedia": "Coquimbo Unido (femenino)",
@@ -10693,6 +10713,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-iquique-femenino",
           "id": "deportes-iquique",
           "nombre": "Deportes Iquique",
           "wikipedia": "Club de Deportes Iquique (femenino)",
@@ -10703,6 +10724,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-recoleta-femenino",
           "id": "deportes-recoleta",
           "nombre": "Deportes Recoleta",
           "wikipedia": "Club de Deportes Recoleta (femenino)",
@@ -10713,6 +10735,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-temuco-femenino",
           "id": "deportes-temuco",
           "nombre": "Deportes Temuco",
           "wikipedia": "Club de Deportes Temuco (femenino)",
@@ -10723,6 +10746,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-huachipato-femenino",
           "id": "huachipato",
           "nombre": "Huachipato",
           "wikipedia": "Club Deportivo Huachipato (femenino)",
@@ -10733,6 +10757,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-magallanes-femenino",
           "id": "magallanes",
           "nombre": "Magallanes",
           "wikipedia": "Club Deportivo Magallanes (femenino)",
@@ -10743,6 +10768,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-palestino-femenino",
           "id": "palestino",
           "nombre": "Palestino",
           "wikipedia": "Club Deportivo Palestino (femenino)",
@@ -10753,6 +10779,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-santiago-wanderers-femenino",
           "id": "santiago-wanderers",
           "nombre": "Santiago Wanderers",
           "wikipedia": "Club de Deportes Santiago Wanderers (femenino)",
@@ -10763,6 +10790,7 @@
           "participante": true
         },
         {
+          "codigo": "union-espanola-femenino",
           "id": "union-espanola",
           "nombre": "Unión Española",
           "wikipedia": "Unión Española (femenino)",
@@ -10773,6 +10801,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-universidad-catolica-futbol-femenino",
           "id": "universidad-catolica",
           "nombre": "Universidad Católica",
           "wikipedia": "Club Deportivo Universidad Católica (fútbol femenino)",
@@ -10783,6 +10812,7 @@
           "participante": true
         },
         {
+          "codigo": "club-universidad-de-chile-femenino",
           "id": "universidad-de-chile",
           "nombre": "Universidad de Chile",
           "wikipedia": "Club Universidad de Chile (femenino)",
@@ -10793,6 +10823,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-universidad-de-concepcion-futbol-femenino",
           "id": "universidad-de-concepcion",
           "nombre": "Universidad de Concepción",
           "wikipedia": "Club Deportivo Universidad de Concepción (fútbol femenino)",
@@ -17817,6 +17848,7 @@
       "id": 4,
       "nombre": "Liga de Segunda",
       "tipo": "Liga",
+      "genero": "masculino",
       "temporada": 2026,
       "fuente": {
         "titulo": "Liga de Segunda 2026",
@@ -17833,6 +17865,7 @@
       },
       "clubes": [
         {
+          "codigo": "atletico-colina",
           "id": "atletico-colina",
           "nombre": "Atlético Colina",
           "wikipedia": "Atlético Colina",
@@ -17843,6 +17876,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-brujas-de-salamanca",
           "id": "brujas-de-salamanca",
           "nombre": "Brujas de Salamanca",
           "wikipedia": "Club Deportivo Brujas de Salamanca",
@@ -17853,6 +17887,7 @@
           "participante": true
         },
         {
+          "codigo": "colchagua-club-de-deportes",
           "id": "colchagua",
           "nombre": "Colchagua",
           "wikipedia": "Colchagua Club de Deportes",
@@ -17863,6 +17898,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-concon-national",
           "id": "concon-national",
           "nombre": "Concón National",
           "wikipedia": "Club Deportivo Concón National",
@@ -17873,6 +17909,7 @@
           "participante": true
         },
         {
+          "codigo": "club-social-y-deportes-linares-unido",
           "id": "deportes-linares",
           "nombre": "Deportes Linares",
           "wikipedia": "Club Social y Deportes Linares Unido",
@@ -17883,6 +17920,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-rengo",
           "id": "deportes-rengo",
           "nombre": "Deportes Rengo",
           "wikipedia": "Club de Deportes Rengo",
@@ -17893,6 +17931,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-general-velasquez",
           "id": "general-velasquez",
           "nombre": "General Velásquez",
           "wikipedia": "Club Deportivo General Velásquez",
@@ -17903,6 +17942,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-lota-schwager",
           "id": "lota-schwager",
           "nombre": "Lota Schwager",
           "wikipedia": "Club de Deportes Lota Schwager",
@@ -17913,6 +17953,7 @@
           "participante": true
         },
         {
+          "codigo": "deportes-provincial-osorno",
           "id": "provincial-osorno",
           "nombre": "Provincial Osorno",
           "wikipedia": "Deportes Provincial Osorno",
@@ -17923,6 +17964,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-provincial-ovalle-futbol-club",
           "id": "provincial-ovalle",
           "nombre": "Provincial Ovalle",
           "wikipedia": "Club Deportivo Provincial Ovalle Fútbol Club",
@@ -17933,6 +17975,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-real-juventud-san-joaquin",
           "id": "real-san-joaquin",
           "nombre": "Real San Joaquín",
           "wikipedia": "Club Deportivo Real Juventud San Joaquín",
@@ -17943,6 +17986,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-santiago-city",
           "id": "santiago-city",
           "nombre": "Santiago City",
           "wikipedia": "Club Deportivo Santiago City",
@@ -17953,6 +17997,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-santiago-morning",
           "id": "santiago-morning",
           "nombre": "Santiago Morning",
           "wikipedia": "Club de Deportes Santiago Morning",
@@ -17963,6 +18008,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-trasandino-de-los-andes",
           "id": "trasandino",
           "nombre": "Trasandino",
           "wikipedia": "Club Deportivo Trasandino de Los Andes",
@@ -23039,6 +23085,7 @@
       "id": 7,
       "nombre": "Copa de la Liga",
       "tipo": "Copa",
+      "genero": "masculino",
       "temporada": 2026,
       "fuente": {
         "titulo": "Copa de la Liga de Chile 2026",
@@ -23058,6 +23105,7 @@
       },
       "clubes": [
         {
+          "codigo": "coquimbo-unido",
           "id": "coquimbo-unido",
           "nombre": "Coquimbo Unido",
           "wikipedia": "Coquimbo Unido",
@@ -23068,6 +23116,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-universidad-catolica-futbol",
           "id": "universidad-catolica",
           "nombre": "Universidad Católica",
           "wikipedia": "Club Deportivo Universidad Católica (fútbol)",
@@ -23078,6 +23127,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-o-higgins",
           "id": "o-higgins",
           "nombre": "O'Higgins",
           "wikipedia": "Club Deportivo O'Higgins",
@@ -23088,6 +23138,7 @@
           "participante": true
         },
         {
+          "codigo": "club-universidad-de-chile",
           "id": "universidad-de-chile",
           "nombre": "Universidad de Chile",
           "wikipedia": "Club Universidad de Chile",
@@ -23098,6 +23149,7 @@
           "participante": true
         },
         {
+          "codigo": "audax-italiano",
           "id": "audax-italiano",
           "nombre": "Audax Italiano",
           "wikipedia": "Audax Italiano",
@@ -23108,6 +23160,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-palestino",
           "id": "palestino",
           "nombre": "Palestino",
           "wikipedia": "Club Deportivo Palestino",
@@ -23118,6 +23171,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-cobresal",
           "id": "cobresal",
           "nombre": "Cobresal",
           "wikipedia": "Club de Deportes Cobresal",
@@ -23128,6 +23182,7 @@
           "participante": true
         },
         {
+          "codigo": "club-social-y-deportivo-colo-colo",
           "id": "colo-colo",
           "nombre": "Colo-Colo",
           "wikipedia": "Club Social y Deportivo Colo-Colo",
@@ -23138,6 +23193,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-huachipato",
           "id": "huachipato",
           "nombre": "Huachipato",
           "wikipedia": "Club Deportivo Huachipato",
@@ -23148,6 +23204,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-nublense",
           "id": "nublense",
           "nombre": "Ñublense",
           "wikipedia": "Club Deportivo Ñublense",
@@ -23158,6 +23215,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-limache",
           "id": "deportes-limache",
           "nombre": "Deportes Limache",
           "wikipedia": "Club de Deportes Limache",
@@ -23168,6 +23226,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-union-la-calera",
           "id": "union-la-calera",
           "nombre": "Unión La Calera",
           "wikipedia": "Club de Deportes Unión La Calera",
@@ -23178,6 +23237,7 @@
           "participante": true
         },
         {
+          "codigo": "club-de-deportes-la-serena",
           "id": "deportes-la-serena",
           "nombre": "Deportes La Serena",
           "wikipedia": "Club de Deportes La Serena",
@@ -23188,6 +23248,7 @@
           "participante": true
         },
         {
+          "codigo": "everton-de-vina-del-mar",
           "id": "everton",
           "nombre": "Everton",
           "wikipedia": "Everton de Viña del Mar",
@@ -23198,6 +23259,7 @@
           "participante": true
         },
         {
+          "codigo": "club-deportivo-universidad-de-concepcion-futbol",
           "id": "universidad-de-concepcion",
           "nombre": "Universidad de Concepción",
           "wikipedia": "Club Deportivo Universidad de Concepción (fútbol)",
@@ -23208,6 +23270,7 @@
           "participante": true
         },
         {
+          "codigo": "club-social-y-de-deportes-concepcion",
           "id": "deportes-concepcion",
           "nombre": "Deportes Concepción",
           "wikipedia": "Club Social y de Deportes Concepción",

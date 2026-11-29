@@ -1,10 +1,10 @@
 // Perfiles individuales de jugadores con foto.
-// 1. Reúne a los jugadores de los planteles de Wikipedia: Liga de Primera + las ligas de data/ligas.json
+// 1. Reúne a los jugadores de los planteles de Wikipedia: Liga de Primera + las ligas de <salida>/ligas.json
 // 2. Lee el artículo de cada jugador (ficha, trayectoria, resumen y foto)
 // 3. Lee la página de la foto en Wikimedia Commons para guardar autor y licencia
-// Resultado: data/perfiles-jugadores.json
+// Resultado: <salida>/perfiles-jugadores.json (por defecto data/; el backend lo usa como seed)
 //
-// Uso: npm run scraping:perfiles -- [--temporada 2026] [--limite 50] [--refrescar]
+// Uso: npm run scraping:perfiles -- [--temporada 2026] [--limite 50] [--salida carpeta] [--refrescar]
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,11 +27,11 @@ function argumento(nombre, porDefecto) {
   return indice >= 0 && process.argv[indice + 1] ? process.argv[indice + 1] : porDefecto;
 }
 
-const RAIZ = path.resolve(import.meta.dirname, '../..');
 const TEMPORADA = Number(argumento('--temporada', new Date().getFullYear()));
 const LIMITE = Number(argumento('--limite', Infinity));
-const ENTRADA_LIGAS = path.join(RAIZ, 'data/ligas.json');
-const SALIDA = path.join(RAIZ, 'data/perfiles-jugadores.json');
+const CARPETA = path.resolve(argumento('--salida', path.join(import.meta.dirname, '../../data')));
+const ENTRADA_LIGAS = path.join(CARPETA, 'ligas.json');
+const SALIDA = path.join(CARPETA, 'perfiles-jugadores.json');
 
 // Mismos ids que las competiciones de la app
 const COMPETICIONES = {
@@ -54,9 +54,10 @@ function edadA(fecha) {
 
 const candidatos = new Map();
 
-// El mismo jugador puede venir de dos competiciones (ej. Liga de Primera y Copa de la Liga)
+// El mismo jugador puede venir de dos competiciones (ej. Liga de Primera y Copa de la Liga).
+// clubCodigo distingue al plantel femenino del masculino de un mismo club
 function agregarCandidato(jugador, competicionId) {
-  const clave = jugador.wikipedia ?? `${normalizar(jugador.nombre)}|${normalizar(jugador.club)}`;
+  const clave = jugador.wikipedia ?? `${normalizar(jugador.nombre)}|${jugador.clubCodigo}`;
   const existente = candidatos.get(clave);
   if (existente) {
     existente.competiciones.add(competicionId);
@@ -85,22 +86,24 @@ async function jugadoresDePrimera() {
       : { jugadores: [], motivo: 'artículo no encontrado' };
     console.log(`  · ${club.nombre}: ${jugadores.length} jugadores${motivo ? ` (${motivo})` : ''}`);
     for (const jugador of jugadores) {
-      agregarCandidato({ ...jugador, club: club.nombre, clubId: slug(club.nombre) }, 1);
+      // Mismo codigo que el club en ligas.json (sale del título del artículo)
+      agregarCandidato({ ...jugador, club: club.nombre, clubId: slug(club.nombre), clubCodigo: slug(club.wikipedia) }, 1);
     }
   }
 }
 
 async function jugadoresDeLigas() {
   if (!existsSync(ENTRADA_LIGAS)) {
-    console.warn('  ! No existe data/ligas.json: corre antes "npm run scraping:ligas" para sumar las otras ligas');
+    console.warn(`  ! No existe ${ENTRADA_LIGAS}: corre antes "npm run scraping:ligas" para sumar las otras ligas`);
     return;
   }
   const { ligas } = JSON.parse(await readFile(ENTRADA_LIGAS, 'utf8'));
   for (const liga of ligas) {
-    for (const jugador of liga.jugadores ?? []) {
-      const datos = { ...jugador };
-      delete datos.id; // el perfil tiene su propio id
-      agregarCandidato(datos, liga.id);
+    const codigoDeClub = new Map((liga.clubes ?? []).map((club) => [club.id, club.codigo]));
+    for (const { id, ...datos } of liga.jugadores ?? []) {
+      // El perfil usa el mismo id que el jugador en ligas.json, así los goleadores enlazan a su perfil
+      const candidato = agregarCandidato({ ...datos, clubCodigo: codigoDeClub.get(datos.clubId) ?? null }, liga.id);
+      candidato.idLiga ??= id;
     }
     // Goles de la tabla de goleadores de esa liga
     for (const goleador of liga.goleadores ?? []) {
@@ -352,7 +355,7 @@ async function crearPerfil(candidato) {
   const competiciones = [...candidato.competiciones].sort((a, b) => a - b);
 
   return {
-    id: idUnico(candidato.wikipedia ?? `${candidato.nombre} ${candidato.club ?? ''}`),
+    id: candidato.id,
     nombre: candidato.nombre,
     nombreCompleto: d.nombreCompleto ?? null,
     apodo: d.apodo ?? null,
@@ -368,6 +371,7 @@ async function crearPerfil(candidato) {
     dorsal: candidato.dorsal ?? d.dorsal ?? null,
     club: candidato.club ?? d.clubActual ?? null,
     clubId: candidato.clubId ?? null,
+    clubCodigo: candidato.clubCodigo ?? null, // = codigo del club en ligas.json
     competiciones: competiciones.map((id) => ({ id, nombre: COMPETICIONES[id] ?? null })),
     debut: d.debut ?? null,
     golesEnClubes: d.golesEnClubes ?? null,
@@ -385,10 +389,14 @@ async function main() {
   const inicio = Date.now();
   console.log('▶ Planteles de la Liga de Primera (Wikipedia)');
   await jugadoresDePrimera();
-  console.log('▶ Planteles de data/ligas.json');
+  console.log(`▶ Planteles de ${path.relative(process.cwd(), ENTRADA_LIGAS)}`);
   await jugadoresDeLigas();
 
   const lista = [...candidatos.values()].slice(0, LIMITE);
+  // Ids asignados antes de las descargas en paralelo, para que no dependan del orden en que terminan
+  for (const candidato of lista) {
+    candidato.id = idUnico(candidato.idLiga ?? candidato.wikipedia ?? `${candidato.nombre} ${candidato.club ?? ''}`);
+  }
   console.log(`▶ Creando ${lista.length} perfiles (${lista.filter((c) => c.wikipedia).length} con artículo en Wikipedia)`);
 
   let listos = 0;
@@ -413,7 +421,7 @@ async function main() {
       'Textos y datos de Wikipedia: CC BY-SA 4.0. Cada foto tiene su propio autor y licencia (foto.autor y foto.licencia), que hay que mostrar junto a la imagen.',
     perfiles,
   };
-  await mkdir(path.dirname(SALIDA), { recursive: true });
+  await mkdir(CARPETA, { recursive: true });
   await writeFile(SALIDA, `${JSON.stringify(salida, null, 2)}\n`);
 
   const http = resumenHttp();
