@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import Paginador from '../components/Paginador';
 import TarjetaRanking from '../components/TarjetaRanking';
 import {
   ID_LIGA_PRIMERA,
@@ -28,6 +29,8 @@ const DESTACADOS: { campo: CampoNumerico; titulo: string; unidad: string }[] = [
   { campo: 'partidos', titulo: 'Más partidos jugados', unidad: 'Partidos' },
 ];
 
+const JUGADORES_POR_PAGINA = 20;
+
 export default function PaginaEstadisticas() {
   const [parametros, setParametros] = useSearchParams();
   const idParametro = Number(parametros.get('competicion'));
@@ -44,6 +47,7 @@ export default function PaginaEstadisticas() {
   const [busqueda, setBusqueda] = useState('');
   const [club, setClub] = useState('');
   const [orden, setOrden] = useState<CampoNumerico>('goles');
+  const [pagina, setPagina] = useState(1);
 
   // Carga las competiciones y las estadísticas de la competición elegida
   useEffect(() => {
@@ -93,10 +97,17 @@ export default function PaginaEstadisticas() {
     return ordenarPor(filtradas, orden);
   }, [estadisticas, busqueda, club, orden]);
 
+  // Página visible: si los filtros dejan menos páginas, se ajusta a la última
+  const totalPaginas = Math.max(1, Math.ceil(filasTabla.length / JUGADORES_POR_PAGINA));
+  const paginaVisible = Math.min(pagina, totalPaginas);
+  const inicioPagina = (paginaVisible - 1) * JUGADORES_POR_PAGINA;
+  const filasPagina = filasTabla.slice(inicioPagina, inicioPagina + JUGADORES_POR_PAGINA);
+
   function cambiarCompeticion(id: number): void {
     setParametros({ competicion: String(id) });
     setBusqueda('');
     setClub('');
+    setPagina(1);
   }
 
   return (
@@ -267,14 +278,20 @@ export default function PaginaEstadisticas() {
                   <input
                     type="search"
                     value={busqueda}
-                    onChange={(e) => setBusqueda(e.target.value)}
+                    onChange={(e) => {
+                      setBusqueda(e.target.value);
+                      setPagina(1);
+                    }}
                     placeholder="Buscar jugador..."
                     aria-label="Buscar jugador"
                     className="rounded-full border border-slate-200 px-4 py-2 text-sm outline-none focus:border-rnfc-red focus:ring-2 focus:ring-rnfc-red/15"
                   />
                   <select
                     value={club}
-                    onChange={(e) => setClub(e.target.value)}
+                    onChange={(e) => {
+                      setClub(e.target.value);
+                      setPagina(1);
+                    }}
                     aria-label="Filtrar por club"
                     className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm outline-none focus:border-rnfc-red focus:ring-2 focus:ring-rnfc-red/15"
                   >
@@ -303,7 +320,10 @@ export default function PaginaEstadisticas() {
                           <th key={columna.campo} scope="col" className="px-2 py-3 text-center" aria-sort={orden === columna.campo ? 'descending' : 'none'}>
                             <button
                               type="button"
-                              onClick={() => setOrden(columna.campo)}
+                              onClick={() => {
+                                setOrden(columna.campo);
+                                setPagina(1);
+                              }}
                               title={columna.largo}
                               className={`rounded-full px-2.5 py-1 transition ${
                                 orden === columna.campo ? 'bg-rnfc-red text-white' : 'hover:bg-slate-200'
@@ -316,9 +336,9 @@ export default function PaginaEstadisticas() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-slate-700">
-                      {filasTabla.map((fila, indice) => (
+                      {filasPagina.map((fila, indice) => (
                         <tr key={fila.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 text-center text-xs font-bold text-slate-400">{indice + 1}</td>
+                          <td className="px-4 py-3 text-center text-xs font-bold text-slate-400">{inicioPagina + indice + 1}</td>
                           <td className="px-4 py-3">
                             <p className="whitespace-nowrap font-bold text-slate-800">{fila.jugador}</p>
                             <p className="whitespace-nowrap text-xs text-slate-400">{fila.club}</p>
@@ -338,6 +358,16 @@ export default function PaginaEstadisticas() {
                     </tbody>
                   </table>
                 </div>
+              )}
+
+              {filasTabla.length > 0 && (
+                <Paginador
+                  paginaActual={paginaVisible}
+                  totalElementos={filasTabla.length}
+                  porPagina={JUGADORES_POR_PAGINA}
+                  onCambiar={setPagina}
+                  etiqueta="jugadores"
+                />
               )}
             </section>
           </>
