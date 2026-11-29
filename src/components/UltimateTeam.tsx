@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { obtenerClubesLiga as obtenerClubes, obtenerJugadoresLiga as obtenerJugadores } from '../services/espn';
+// Misma lista que la página de jugadores, para encontrar a todos los elegidos
+import {
+  obtenerClubesCompeticiones as obtenerClubes,
+  obtenerJugadoresCompeticiones as obtenerJugadores,
+} from '../services/estadisticas';
 import type { Club } from '../types/Club';
 import type { Jugador, JugadorConClub, Posicion } from '../types/Jugador';
 import {

@@ -2,9 +2,14 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router';
 import FiltrosJugadores from '../components/FiltrosJugadores';
 import JugadorCard from '../components/JugadorCard';
-import { obtenerClubesLiga as obtenerClubes, obtenerJugadoresLiga as obtenerJugadores } from '../services/espn';
+import {
+  obtenerClubesCompeticiones as obtenerClubes,
+  obtenerCompeticiones,
+  obtenerJugadoresCompeticiones as obtenerJugadores,
+} from '../services/estadisticas';
 import type { SesionUsuario } from '../services/usuario';
 import type { Club } from '../types/Club';
+import type { Competicion } from '../types/Estadistica';
 import type { JugadorConClub, Posicion } from '../types/Jugador';
 import { FILTROS_VACIOS, filtrarJugadores, type FiltrosJugadores as Filtros } from '../utils/jugadores';
 import {
@@ -29,6 +34,7 @@ export default function PaginaJugadores() {
   const { sesion } = useOutletContext<ContextoAutenticacion>();
   const [jugadores, setJugadores] = useState<JugadorConClub[]>([]);
   const [clubes, setClubes] = useState<Club[]>([]);
+  const [competiciones, setCompeticiones] = useState<Competicion[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_VACIOS);
@@ -58,12 +64,17 @@ export default function PaginaJugadores() {
 
     async function cargar() {
       try {
-        const [datosJugadores, datosClubes] = await Promise.all([obtenerJugadores(), obtenerClubes()]);
+        const [datosJugadores, datosClubes, datosCompeticiones] = await Promise.all([
+          obtenerJugadores(),
+          obtenerClubes(),
+          obtenerCompeticiones(),
+        ]);
         if (!activo) return;
         setJugadores(
           datosJugadores.map((j) => ({ ...j, club: datosClubes.find((c) => c.id === j.clubId) })),
         );
         setClubes(datosClubes);
+        setCompeticiones(datosCompeticiones);
         setError(null);
       } catch (e) {
         if (!activo) return;
@@ -153,6 +164,7 @@ export default function PaginaJugadores() {
 
       <FiltrosJugadores
         filtros={filtros}
+        competiciones={competiciones}
         clubes={clubes}
         nacionalidades={nacionalidades}
         onCambiar={setFiltros}

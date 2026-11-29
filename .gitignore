@@ -31,3 +31,6 @@ CLAUDE.md
 spec/
 AGENTS.md
 pnpm-lock.yaml
+
+# Caché del scraping (HTML descargado)
+scripts/scraping/.cache/

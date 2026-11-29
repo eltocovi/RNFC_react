@@ -1,9 +1,11 @@
 import type { Club } from '../types/Club';
+import type { Competicion } from '../types/Estadistica';
 import { POSICIONES } from '../types/Jugador';
 import type { FiltrosJugadores as Filtros } from '../utils/jugadores';
 
 interface Props {
   filtros: Filtros;
+  competiciones: Competicion[];
   clubes: Club[];
   nacionalidades: string[];
   onCambiar: (filtros: Filtros) => void;
@@ -15,14 +17,21 @@ const ESTILO_CAMPO =
 const ESTILO_ETIQUETA = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-white/80';
 
 // Panel de búsqueda y filtros: muestra los campos y avisa los cambios a la página
-export default function FiltrosJugadores({ filtros, clubes, nacionalidades, onCambiar, onLimpiar }: Props) {
+export default function FiltrosJugadores({
+  filtros,
+  competiciones,
+  clubes,
+  nacionalidades,
+  onCambiar,
+  onLimpiar,
+}: Props) {
   function cambiar<K extends keyof Filtros>(campo: K, valor: Filtros[K]) {
     onCambiar({ ...filtros, [campo]: valor });
   }
 
   return (
     <section aria-label="Filtros de jugadores" className="rounded-2xl bg-rnfc-indigo p-5 shadow-lg">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
           <label htmlFor="filtro-texto" className={ESTILO_ETIQUETA}>Buscar jugador</label>
           <input
@@ -33,6 +42,21 @@ export default function FiltrosJugadores({ filtros, clubes, nacionalidades, onCa
             onChange={(e) => cambiar('texto', e.target.value)}
             className={ESTILO_CAMPO}
           />
+        </div>
+
+        <div>
+          <label htmlFor="filtro-competicion" className={ESTILO_ETIQUETA}>Competición</label>
+          <select
+            id="filtro-competicion"
+            value={filtros.competicionId}
+            onChange={(e) => cambiar('competicionId', e.target.value)}
+            className={ESTILO_CAMPO}
+          >
+            <option value="">Todas</option>
+            {competiciones.map((competicion) => (
+              <option key={competicion.id} value={competicion.id}>{competicion.nombre}</option>
+            ))}
+          </select>
         </div>
 
         <div>

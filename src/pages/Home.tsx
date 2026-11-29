@@ -1,50 +1,48 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import TarjetaRanking from '../components/TarjetaRanking';
-import { ID_LIGA_PRIMERA, obtenerEstadisticasPorCompeticion } from '../services/estadisticas';
+import {
+  ID_COPA_CHILE,
+  ID_LIGA_PRIMERA,
+  ID_SUPERCOPA,
+  obtenerEstadisticasPorCompeticion,
+} from '../services/estadisticas';
 import { CATEGORIAS_RANKING } from '../types/Estadistica';
 import type { EstadisticaJugador } from '../types/Estadistica';
-import { calcularRanking } from '../utils/estadisticas';
+import { calcularRanking, obtenerLider } from '../utils/estadisticas';
+import type { CampoNumerico } from '../utils/estadisticas';
 
-const COMPETICIONES = [
-  { nombre: 'Liga de Primera', imagen: '/assets/liga_primera.png' },
+// ruta: página de la competición. Las que no tienen ruta no las cubre la API gratuita
+const COMPETICIONES: { nombre: string; imagen: string; ruta?: string }[] = [
+  { nombre: 'Liga de Primera', imagen: '/assets/liga_primera.png', ruta: '/tournaments' },
   { nombre: 'Liga de Ascenso', imagen: '/assets/liga_ascenso.png' },
   { nombre: 'Liga Femenina', imagen: '/assets/liga_femenina.png' },
   { nombre: 'Liga de Segunda', imagen: '/assets/liga_segunda.png' },
-  { nombre: 'Copa Chile', imagen: '/assets/copa_chile.png' },
-  { nombre: 'Supercopa de Chile', imagen: '/assets/supercopa_chile.png' },
+  { nombre: 'Copa Chile', imagen: '/assets/copa_chile.png', ruta: `/estadisticas?competicion=${ID_COPA_CHILE}` },
+  {
+    nombre: 'Supercopa de Chile',
+    imagen: '/assets/supercopa_chile.png',
+    ruta: `/estadisticas?competicion=${ID_SUPERCOPA}`,
+  },
   { nombre: 'Copa de la Liga', imagen: '/assets/copaliga_chile.png' },
 ];
 
-const JUGADORES_DESTACADOS = [
-  {
-    categoria: 'Máximo goleador',
-    nombre: 'Fernando Zampedri',
-    club: 'Universidad Católica',
-    valor: '25',
-    unidad: 'Goles',
-    imagen: '/assets/FernandoZampedri.jpg',
-    escudo: '/assets/UCatolica.webp',
-  },
-  {
-    categoria: 'Máximo asistidor',
-    nombre: 'Jean Meneses',
-    club: 'Deportes Limache',
-    valor: '9',
-    unidad: 'Asistencias',
-    imagen: '/assets/JeanMeneses.webp',
-    escudo: '/assets/deporteslimache.webp',
-  },
-  {
-    categoria: 'Jugador más valorado',
-    nombre: 'Arturo Vidal',
-    club: 'Colo-Colo',
-    valor: '9.12',
-    unidad: 'Valoración',
-    imagen: '/assets/ArturoVidal.jpg',
-    escudo: '/assets/ColoColo.webp',
-  },
+// Líderes de la Liga de Primera que se muestran como destacados
+const CATEGORIAS_DESTACADAS: { campo: CampoNumerico; categoria: string; unidad: string }[] = [
+  { campo: 'goles', categoria: 'Máximo goleador', unidad: 'Goles' },
+  { campo: 'asistencias', categoria: 'Máximo asistidor', unidad: 'Asistencias' },
+  { campo: 'partidos', categoria: 'Más partidos jugados', unidad: 'Partidos' },
 ];
+
+// ESPN no entrega fotos de jugadores: se usan las locales que existan y si no, el escudo del club
+const FOTOS_JUGADORES: Record<string, string> = {
+  'Fernando Zampedri': '/assets/FernandoZampedri.jpg',
+  'Jean Meneses': '/assets/JeanMeneses.webp',
+  'Arturo Vidal': '/assets/ArturoVidal.jpg',
+};
+
+const ESTILO_COMPETICION =
+  'group flex w-40 shrink-0 snap-start flex-col items-center justify-between rounded-3xl border border-slate-100 bg-slate-50/70 p-5 text-center transition sm:w-48';
 
 export default function Home() {
   const [estadisticas, setEstadisticas] = useState<EstadisticaJugador[]>([]);
@@ -64,6 +62,22 @@ export default function Home() {
       activo = false;
     };
   }, []);
+
+  const destacados = CATEGORIAS_DESTACADAS.flatMap(({ campo, categoria, unidad }) => {
+    const lider = obtenerLider(estadisticas, campo);
+    if (!lider) return [];
+    return [
+      {
+        categoria,
+        unidad,
+        nombre: lider.jugador,
+        club: lider.club,
+        escudo: lider.escudo,
+        valor: lider[campo],
+        foto: FOTOS_JUGADORES[lider.jugador],
+      },
+    ];
+  });
 
   function moverCarrusel(direccion: number): void {
     const pista = document.getElementById('pista-competiciones');
@@ -319,22 +333,42 @@ export default function Home() {
             id="pista-competiciones"
             className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
           >
-            {COMPETICIONES.map((competicion) => (
-              <article
-                key={competicion.nombre}
-                className="group flex w-40 shrink-0 snap-start flex-col items-center justify-between rounded-3xl border border-slate-100 bg-slate-50/70 p-5 text-center transition hover:-translate-y-1 hover:border-rnfc-red/20 hover:bg-white hover:shadow-xl sm:w-48"
-              >
-                <div className="flex h-32 w-full items-center justify-center sm:h-36">
-                  <img
-                    src={competicion.imagen}
-                    alt={competicion.nombre}
-                    className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-700">{competicion.nombre}</h3>
-              </article>
-            ))}
+            {COMPETICIONES.map((competicion) => {
+              const contenido = (
+                <>
+                  <div className="flex h-32 w-full items-center justify-center sm:h-36">
+                    <img
+                      src={competicion.imagen}
+                      alt=""
+                      className={`max-h-full max-w-full object-contain transition duration-300 ${
+                        competicion.ruta ? 'group-hover:scale-105' : 'opacity-60 grayscale'
+                      }`}
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 className="mt-3 text-sm font-bold text-slate-700">{competicion.nombre}</h3>
+                  {!competicion.ruta && (
+                    <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-wider text-slate-400">
+                      Sin datos disponibles
+                    </p>
+                  )}
+                </>
+              );
+
+              return competicion.ruta ? (
+                <Link
+                  key={competicion.nombre}
+                  to={competicion.ruta}
+                  className={`${ESTILO_COMPETICION} hover:-translate-y-1 hover:border-rnfc-red/20 hover:bg-white hover:shadow-xl`}
+                >
+                  {contenido}
+                </Link>
+              ) : (
+                <article key={competicion.nombre} className={ESTILO_COMPETICION}>
+                  {contenido}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -353,10 +387,19 @@ export default function Home() {
             </p>
           </div>
 
+          {destacados.length === 0 && (
+            <p
+              role={errorEstadisticas ? 'alert' : undefined}
+              className={`mt-12 text-center text-sm ${errorEstadisticas ? 'font-semibold text-red-700' : 'text-slate-500'}`}
+            >
+              {errorEstadisticas ?? 'Cargando jugadores destacados...'}
+            </p>
+          )}
+
           <div className="mt-12 flex flex-wrap justify-center gap-6">
-            {JUGADORES_DESTACADOS.map((jugador) => (
+            {destacados.map((jugador) => (
               <article
-                key={jugador.nombre}
+                key={jugador.categoria}
                 className="group w-full max-w-xs overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-900/10 transition hover:-translate-y-1.5 hover:shadow-2xl sm:w-80"
               >
                 <div className="flex items-center justify-center gap-2 bg-linear-to-r from-rnfc-red-dark via-rnfc-red to-[#a30f22] py-3 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white">
@@ -372,19 +415,35 @@ export default function Home() {
                 </div>
 
                 <div className="relative h-64 bg-rnfc-blue">
-                  <img
-                    src={jugador.imagen}
-                    alt={jugador.nombre}
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
+                  {jugador.foto ? (
+                    <img
+                      src={jugador.foto}
+                      alt={jugador.nombre}
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  ) : (
+                    // Sin foto: escudo del club en grande sobre el fondo
+                    <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-rnfc-blue to-rnfc-navy">
+                      {jugador.escudo && (
+                        <img
+                          src={jugador.escudo}
+                          alt=""
+                          className="h-36 w-36 object-contain opacity-90 drop-shadow-xl transition duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
+                  )}
                   <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/50 to-transparent" />
-                  <img
-                    src={jugador.escudo}
-                    alt={`Escudo de ${jugador.club}`}
-                    className="absolute -bottom-7 right-5 h-16 w-16 rounded-full border-4 border-white bg-white object-contain p-1.5 shadow-lg"
-                    loading="lazy"
-                  />
+                  {jugador.escudo && (
+                    <img
+                      src={jugador.escudo}
+                      alt={`Escudo de ${jugador.club}`}
+                      className="absolute -bottom-7 right-5 h-16 w-16 rounded-full border-4 border-white bg-white object-contain p-1.5 shadow-lg"
+                      loading="lazy"
+                    />
+                  )}
                 </div>
 
                 <div className="px-5 pb-6 pt-10 text-center">

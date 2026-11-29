@@ -13,6 +13,7 @@ export interface EstadisticaJugador {
   competicionId: number;
   jugador: string;
   club: string;
+  escudo?: string; // URL del escudo del club
   partidos: number;
   goles: number;
   asistencias: number;

@@ -7,6 +7,7 @@ export interface FiltrosJugadores {
   clubId: string;
   nacionalidad: string;
   pieDominante: PieDominante | '';
+  competicionId: string;
 }
 
 export const FILTROS_VACIOS: FiltrosJugadores = {
@@ -15,6 +16,7 @@ export const FILTROS_VACIOS: FiltrosJugadores = {
   clubId: '',
   nacionalidad: '',
   pieDominante: '',
+  competicionId: '',
 };
 
 // Minúsculas y sin tildes, para buscar "cortes" y encontrar "Cortés"
@@ -36,7 +38,8 @@ export function filtrarJugadores(jugadores: JugadorConClub[], filtros: FiltrosJu
       (filtros.posicion === '' || j.posicion === filtros.posicion) &&
       (filtros.clubId === '' || j.clubId === Number(filtros.clubId)) &&
       (filtros.nacionalidad === '' || j.nacionalidad === filtros.nacionalidad) &&
-      (filtros.pieDominante === '' || j.pieDominante === filtros.pieDominante)
+      (filtros.pieDominante === '' || j.pieDominante === filtros.pieDominante) &&
+      (filtros.competicionId === '' || (j.competiciones ?? []).includes(Number(filtros.competicionId)))
     );
   });
 }
