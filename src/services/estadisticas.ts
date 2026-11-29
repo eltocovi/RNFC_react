@@ -4,13 +4,15 @@ import type { PartidoTorneo } from '../types/Torneo';
 
 // Id de la Liga de Primera, la que se muestra en la landing page
 export const ID_LIGA_PRIMERA = 1;
+export const ID_COPA_CHILE = 5;
+export const ID_SUPERCOPA = 6;
 
 // Competiciones con datos en ESPN (mismos ids que en db.json).
 // Ascenso, Femenina, Segunda y Copa de la Liga no las cubre la API gratuita
 const COMPETICIONES: (Competicion & { slug: string })[] = [
   { id: ID_LIGA_PRIMERA, nombre: 'Liga de Primera', tipo: 'Liga', imagen: '/assets/liga_primera.png', slug: LIGA_ESPN },
-  { id: 5, nombre: 'Copa Chile', tipo: 'Copa', imagen: '/assets/copa_chile.png', slug: COPA_CHILE_ESPN },
-  { id: 6, nombre: 'Supercopa de Chile', tipo: 'Copa', imagen: '/assets/supercopa_chile.png', slug: SUPERCOPA_ESPN },
+  { id: ID_COPA_CHILE, nombre: 'Copa Chile', tipo: 'Copa', imagen: '/assets/copa_chile.png', slug: COPA_CHILE_ESPN },
+  { id: ID_SUPERCOPA, nombre: 'Supercopa de Chile', tipo: 'Copa', imagen: '/assets/supercopa_chile.png', slug: SUPERCOPA_ESPN },
 ];
 
 const slugDe = (competicionId: number) => COMPETICIONES.find((c) => c.id === competicionId)?.slug;

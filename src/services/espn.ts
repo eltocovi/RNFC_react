@@ -241,6 +241,7 @@ export async function obtenerEstadisticasLiga(
         competicionId,
         jugador: atleta.displayName,
         club: nombreCorto(equipo),
+        escudo: equipo.logos?.[0]?.href,
         partidos: estadistica(atleta, 'appearances'),
         goles: estadistica(atleta, 'totalGoals'),
         asistencias: estadistica(atleta, 'goalAssists'),
