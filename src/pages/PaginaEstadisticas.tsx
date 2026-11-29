@@ -29,7 +29,7 @@ const DESTACADOS: { campo: CampoNumerico; titulo: string; unidad: string }[] = [
   { campo: 'partidos', titulo: 'Más partidos jugados', unidad: 'Partidos' },
 ];
 
-const JUGADORES_POR_PAGINA = 20;
+const JUGADORES_POR_PAGINA = 10;
 
 export default function PaginaEstadisticas() {
   const [parametros, setParametros] = useSearchParams();
