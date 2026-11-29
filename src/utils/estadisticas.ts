@@ -1,6 +1,6 @@
 import type { CategoriaRanking, EstadisticaJugador, FilaRanking } from '../types/Estadistica';
 
-export type CampoNumerico = CategoriaRanking | 'partidos' | 'valoracion';
+export type CampoNumerico = CategoriaRanking | 'partidos';
 
 // Ordena de mayor a menor; los empates se ordenan por nombre
 export function ordenarPor(estadisticas: EstadisticaJugador[], campo: CampoNumerico): EstadisticaJugador[] {

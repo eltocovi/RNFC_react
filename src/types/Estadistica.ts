@@ -18,7 +18,6 @@ export interface EstadisticaJugador {
   asistencias: number;
   amarillas: number;
   rojas: number;
-  valoracion: number;
 }
 
 export type CategoriaRanking = 'goles' | 'asistencias' | 'amarillas' | 'rojas';

@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router';
 import FiltrosJugadores from '../components/FiltrosJugadores';
 import JugadorCard from '../components/JugadorCard';
-import { obtenerClubes } from '../services/clubes';
-import { obtenerJugadores } from '../services/jugadores';
+import { obtenerClubesLiga as obtenerClubes, obtenerJugadoresLiga as obtenerJugadores } from '../services/espn';
 import type { SesionUsuario } from '../services/usuario';
 import type { Club } from '../types/Club';
 import type { JugadorConClub, Posicion } from '../types/Jugador';
@@ -267,7 +266,7 @@ export default function PaginaJugadores() {
             <dl className="mt-5 grid grid-cols-2 gap-3">
               {[
                 ['Nacionalidad', jugadorElegido.nacionalidad],
-                ['Pie dominante', jugadorElegido.pieDominante],
+                ['Pie dominante', jugadorElegido.pieDominante ?? 'Sin dato'],
                 ['Partidos', String(jugadorElegido.partidos)],
                 ['Goles', String(jugadorElegido.goles)],
               ].map(([etiqueta, valor]) => (

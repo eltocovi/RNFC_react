@@ -14,7 +14,7 @@ export interface Jugador {
   fechaNacimiento: string; // "AAAA-MM-DD"
   nacionalidad: string;
   posicion: Posicion;
-  pieDominante: PieDominante;
+  pieDominante?: PieDominante; // ESPN no lo entrega
   dorsal: number;
   clubId: number;
   gestorId?: number;

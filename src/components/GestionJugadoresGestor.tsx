@@ -100,7 +100,7 @@ export default function GestionJugadoresGestor({ gestorId }: Props) {
       nacionalidad: jugador.nacionalidad,
       dorsal: String(jugador.dorsal),
       posicion: jugador.posicion,
-      pieDominante: jugador.pieDominante,
+      pieDominante: jugador.pieDominante ?? '',
       clubId: String(jugador.clubId),
     };
   }
