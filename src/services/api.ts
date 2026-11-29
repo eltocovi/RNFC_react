@@ -7,7 +7,11 @@ export async function peticionJson<T>(url: string, metodo: Metodo = 'GET', cuerp
   try {
     res = await fetch(url, {
       method: metodo,
-      headers: cuerpo !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      // Accept JSON: así Vite responde 404 a un archivo de public/ que no existe (y no el index.html)
+      headers: {
+        Accept: 'application/json',
+        ...(cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
     });
   } catch {
@@ -20,7 +24,12 @@ export async function peticionJson<T>(url: string, metodo: Metodo = 'GET', cuerp
 
   // Algunas respuestas (ej. DELETE en el backend real) pueden venir sin cuerpo
   const texto = await res.text();
-  return (texto ? JSON.parse(texto) : undefined) as T;
+  if (!texto) return undefined as T;
+  try {
+    return JSON.parse(texto) as T;
+  } catch {
+    throw new Error('La respuesta del servidor no es válida.');
+  }
 }
 
 export function obtenerJson<T>(url: string): Promise<T> {
