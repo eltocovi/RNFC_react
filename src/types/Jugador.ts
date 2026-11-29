@@ -20,10 +20,11 @@ export interface Jugador {
   gestorId?: number;
   partidos: number;
   goles: number;
+  competiciones?: number[]; // ids de las competiciones en que aparece (datos de ESPN)
 }
 
 // Datos del formulario para crear o editar (el id lo asigna la API; partidos y goles no se editan)
-export type JugadorNuevo = Omit<Jugador, 'id' | 'partidos' | 'goles'>;
+export type JugadorNuevo = Omit<Jugador, 'id' | 'partidos' | 'goles' | 'competiciones'>;
 
 // Jugador con los datos de su club ya unidos
 export interface JugadorConClub extends Jugador {

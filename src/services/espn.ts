@@ -322,6 +322,20 @@ export async function obtenerPartidosLiga(liga = LIGA_ESPN): Promise<PartidoTorn
   return [...partidos.values()];
 }
 
+// Ids de los clubes que jugaron la competición: los de la lista de equipos y sus rivales.
+// En la Supercopa ESPN solo lista a los finalistas; los semifinalistas salen del calendario
+export async function obtenerIdsClubesParticipantes(liga: string): Promise<number[]> {
+  const calendarios = await obtenerCalendarios(liga);
+  const ids = new Set<number>();
+  for (const { equipo, eventos } of calendarios) {
+    ids.add(Number(equipo.id));
+    for (const evento of eventos) {
+      for (const competidor of evento.competitions[0]?.competitors ?? []) ids.add(Number(competidor.team.id));
+    }
+  }
+  return [...ids];
+}
+
 export async function obtenerGoleadoresLiga(liga = LIGA_ESPN, limite = 10): Promise<GoleadorTorneo[]> {
   const jugadores = await obtenerJugadoresLiga(liga);
   return jugadores

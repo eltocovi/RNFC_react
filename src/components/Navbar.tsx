@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { ID_COPA_CHILE, ID_SUPERCOPA } from '../services/estadisticas';
 import type { SesionUsuario } from '../services/usuario';
 import BuscadorNavbar from './BuscadorNavbar';
 
@@ -8,23 +9,24 @@ interface NavbarProps {
   onCerrarSesion: () => void;
 }
 
+// El enlace de competiciones se dibuja como menú desplegable
+const RUTA_COMPETICIONES = '/#competiciones';
+
 const ENLACES = [
   { texto: 'Inicio', ruta: '/' },
-  { texto: 'Quiénes somos', ruta: '/quienes-somos' },
-  { texto: 'Jugadores', ruta: '/jugadores' },
+  { texto: 'Competiciones', ruta: RUTA_COMPETICIONES },
   { texto: 'Clubes', ruta: '/clubs' },
-  { texto: 'Estadísticas', ruta: '/estadisticas' },
+  { texto: 'Jugadores', ruta: '/jugadores' },
+  { texto: 'Quiénes somos', ruta: '/quienes-somos' },
   { texto: 'Contacto', ruta: '/contacto' },
 ];
 
+// Competiciones con datos y la página general de estadísticas
 const COMPETICIONES = [
   { texto: 'Liga de Primera', ruta: '/tournaments' },
-  { texto: 'Liga de Ascenso', ruta: '/#competiciones' },
-  { texto: 'Liga Femenina', ruta: '/#competiciones' },
-  { texto: 'Liga de Segunda', ruta: '/#competiciones' },
-  { texto: 'Copa Chile', ruta: '/#competiciones' },
-  { texto: 'Supercopa de Chile', ruta: '/#competiciones' },
-  { texto: 'Copa de la Liga', ruta: '/#competiciones' },
+  { texto: 'Copa Chile', ruta: `/estadisticas?competicion=${ID_COPA_CHILE}` },
+  { texto: 'Supercopa de Chile', ruta: `/estadisticas?competicion=${ID_SUPERCOPA}` },
+  { texto: 'Estadísticas', ruta: '/estadisticas' },
 ];
 
 function iniciales(nombre: string): string {
@@ -66,6 +68,9 @@ export default function Navbar({ sesion, onCerrarSesion }: NavbarProps) {
     return location.pathname === '/' && location.hash === ruta.slice(1);
   };
 
+  // Competiciones queda marcado también dentro de sus páginas
+  const competicionActiva = ['/tournaments', '/estadisticas'].includes(location.pathname);
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-linear-to-r from-rnfc-red-dark via-rnfc-red to-[#a30f22] shadow-lg shadow-rnfc-red-dark/20">
       <div className="mx-auto flex min-h-16 max-w-screen-2xl items-center gap-3 px-3 sm:px-5 lg:px-6">
@@ -87,6 +92,37 @@ export default function Navbar({ sesion, onCerrarSesion }: NavbarProps) {
 
         <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0 xl:flex" aria-label="Navegación principal">
           {ENLACES.map((enlace) => {
+            if (enlace.ruta === RUTA_COMPETICIONES) {
+              return (
+                <div key={enlace.ruta} className="group relative flex h-full shrink-0 items-center">
+                  <Link
+                    to={RUTA_COMPETICIONES}
+                    className={`flex items-center whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold leading-5 transition ${
+                      enlaceSeccionActivo(RUTA_COMPETICIONES) || competicionActiva
+                        ? 'bg-white/15 text-white'
+                        : 'text-white/75 hover:bg-white/10 hover:text-white'
+                    }`}
+                    aria-haspopup="true"
+                  >
+                    {enlace.texto}
+                  </Link>
+                  <div className="invisible absolute left-0 top-full z-50 min-w-56 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                      {COMPETICIONES.map((competicion) => (
+                        <Link
+                          key={competicion.texto}
+                          to={competicion.ruta}
+                          className="block whitespace-nowrap px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-rnfc-red"
+                        >
+                          {competicion.texto}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
             const esSeccion = enlace.ruta.startsWith('/#');
             const activo = esSeccion
               ? enlaceSeccionActivo(enlace.ruta)
@@ -115,32 +151,6 @@ export default function Navbar({ sesion, onCerrarSesion }: NavbarProps) {
               </NavLink>
             );
           })}
-          <div className="group relative flex h-full shrink-0 items-center">
-            <Link
-              to="/#competiciones"
-              className={`flex items-center whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold leading-5 transition ${
-                enlaceSeccionActivo('/#competiciones')
-                  ? 'bg-white/15 text-white'
-                  : 'text-white/75 hover:bg-white/10 hover:text-white'
-              }`}
-              aria-haspopup="true"
-            >
-              Competiciones
-            </Link>
-            <div className="invisible absolute left-0 top-full z-50 min-w-56 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
-                {COMPETICIONES.map((competicion) => (
-                  <Link
-                    key={competicion.texto}
-                    to={competicion.ruta}
-                    className="block whitespace-nowrap px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-rnfc-red"
-                  >
-                    {competicion.texto}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
         </nav>
 
         <div className="ml-auto hidden shrink-0 items-center gap-2 xl:flex">
@@ -243,36 +253,39 @@ export default function Navbar({ sesion, onCerrarSesion }: NavbarProps) {
         <div id="menu-movil" className="border-t border-white/10 bg-rnfc-red-dark/95 px-4 pb-5 pt-4 xl:hidden">
           <BuscadorNavbar onNavegar={cerrarMenu} className="mb-4" />
           <nav className="grid gap-1" aria-label="Navegación móvil">
-            {ENLACES.map((enlace) => (
-              <Link
-                key={enlace.ruta}
-                to={enlace.ruta}
-                onClick={cerrarMenu}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
-              >
-                {enlace.texto}
-              </Link>
-            ))}
-            <details className="group rounded-xl">
-              <summary className="cursor-pointer list-none rounded-xl px-3 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">
-                Competiciones
-                <span className="float-right transition group-open:rotate-180" aria-hidden="true">
-                  ▾
-                </span>
-              </summary>
-              <div className="ml-3 grid border-l border-white/20 py-1 pl-3">
-                {COMPETICIONES.map((competicion) => (
-                  <Link
-                    key={competicion.texto}
-                    to={competicion.ruta}
-                    onClick={cerrarMenu}
-                    className="rounded-lg px-3 py-2 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-                  >
-                    {competicion.texto}
-                  </Link>
-                ))}
-              </div>
-            </details>
+            {ENLACES.map((enlace) =>
+              enlace.ruta === RUTA_COMPETICIONES ? (
+                <details key={enlace.ruta} className="group rounded-xl">
+                  <summary className="cursor-pointer list-none rounded-xl px-3 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">
+                    {enlace.texto}
+                    <span className="float-right transition group-open:rotate-180" aria-hidden="true">
+                      ▾
+                    </span>
+                  </summary>
+                  <div className="ml-3 grid border-l border-white/20 py-1 pl-3">
+                    {COMPETICIONES.map((competicion) => (
+                      <Link
+                        key={competicion.texto}
+                        to={competicion.ruta}
+                        onClick={cerrarMenu}
+                        className="rounded-lg px-3 py-2 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
+                      >
+                        {competicion.texto}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <Link
+                  key={enlace.ruta}
+                  to={enlace.ruta}
+                  onClick={cerrarMenu}
+                  className="rounded-xl px-3 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
+                >
+                  {enlace.texto}
+                </Link>
+              ),
+            )}
           </nav>
           <div className="mt-4 border-t border-white/10 pt-4">
             {sesion ? (
