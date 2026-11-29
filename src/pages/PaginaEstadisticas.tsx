@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import Paginador from '../components/Paginador';
 import TarjetaRanking from '../components/TarjetaRanking';
 import {
   ID_LIGA_PRIMERA,
   obtenerCompeticiones,
   obtenerEstadisticasPorCompeticion,
+  obtenerPartidosPorCompeticion,
 } from '../services/estadisticas';
 import { CATEGORIAS_RANKING } from '../types/Estadistica';
 import type { Competicion, EstadisticaJugador } from '../types/Estadistica';
+import type { PartidoTorneo } from '../types/Torneo';
 import { calcularRanking, obtenerLider, ordenarPor } from '../utils/estadisticas';
 import type { CampoNumerico } from '../utils/estadisticas';
 
@@ -17,18 +20,16 @@ const COLUMNAS: { campo: CampoNumerico; corto: string; largo: string }[] = [
   { campo: 'asistencias', corto: 'A', largo: 'Asistencias' },
   { campo: 'amarillas', corto: 'TA', largo: 'Tarjetas amarillas' },
   { campo: 'rojas', corto: 'TR', largo: 'Tarjetas rojas' },
-  { campo: 'valoracion', corto: 'VAL', largo: 'Valoración promedio' },
 ];
 
+// ESPN no entrega valoración: el tercer destacado es quien jugó más partidos
 const DESTACADOS: { campo: CampoNumerico; titulo: string; unidad: string }[] = [
   { campo: 'goles', titulo: 'Máximo goleador', unidad: 'Goles' },
   { campo: 'asistencias', titulo: 'Máximo asistidor', unidad: 'Asistencias' },
-  { campo: 'valoracion', titulo: 'Jugador más valorado', unidad: 'Valoración' },
+  { campo: 'partidos', titulo: 'Más partidos jugados', unidad: 'Partidos' },
 ];
 
-function formatearValor(campo: CampoNumerico, valor: number): string {
-  return campo === 'valoracion' ? valor.toFixed(2) : String(valor);
-}
+const JUGADORES_POR_PAGINA = 10;
 
 export default function PaginaEstadisticas() {
   const [parametros, setParametros] = useSearchParams();
@@ -37,6 +38,8 @@ export default function PaginaEstadisticas() {
 
   const [competiciones, setCompeticiones] = useState<Competicion[]>([]);
   const [estadisticas, setEstadisticas] = useState<EstadisticaJugador[]>([]);
+  // Solo se cargan si la competición no tiene estadísticas de jugadores (ej. Supercopa)
+  const [partidos, setPartidos] = useState<PartidoTorneo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
@@ -44,6 +47,7 @@ export default function PaginaEstadisticas() {
   const [busqueda, setBusqueda] = useState('');
   const [club, setClub] = useState('');
   const [orden, setOrden] = useState<CampoNumerico>('goles');
+  const [pagina, setPagina] = useState(1);
 
   // Carga las competiciones y las estadísticas de la competición elegida
   useEffect(() => {
@@ -56,9 +60,12 @@ export default function PaginaEstadisticas() {
           obtenerCompeticiones(),
           obtenerEstadisticasPorCompeticion(competicionId),
         ]);
+        const datosPartidos =
+          datosEstadisticas.length === 0 ? await obtenerPartidosPorCompeticion(competicionId) : [];
         if (!activo) return;
         setCompeticiones(datosCompeticiones);
         setEstadisticas(datosEstadisticas);
+        setPartidos(datosPartidos);
         setError(null);
       } catch (e) {
         if (!activo) return;
@@ -90,10 +97,17 @@ export default function PaginaEstadisticas() {
     return ordenarPor(filtradas, orden);
   }, [estadisticas, busqueda, club, orden]);
 
+  // Página visible: si los filtros dejan menos páginas, se ajusta a la última
+  const totalPaginas = Math.max(1, Math.ceil(filasTabla.length / JUGADORES_POR_PAGINA));
+  const paginaVisible = Math.min(pagina, totalPaginas);
+  const inicioPagina = (paginaVisible - 1) * JUGADORES_POR_PAGINA;
+  const filasPagina = filasTabla.slice(inicioPagina, inicioPagina + JUGADORES_POR_PAGINA);
+
   function cambiarCompeticion(id: number): void {
     setParametros({ competicion: String(id) });
     setBusqueda('');
     setClub('');
+    setPagina(1);
   }
 
   return (
@@ -160,7 +174,47 @@ export default function PaginaEstadisticas() {
           </p>
         )}
 
-        {!cargando && !error && competicion && (
+        {!cargando && !error && competicion && estadisticas.length === 0 && (
+          <section
+            aria-labelledby="titulo-resultados"
+            className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5"
+          >
+            <h2 id="titulo-resultados" className="font-display text-3xl uppercase tracking-wide text-slate-900">
+              Resultados · {competicion.nombre}
+            </h2>
+            <p className="mt-1 text-xs text-slate-400">
+              ESPN no entrega estadísticas de jugadores para esta competición, solo sus partidos.
+            </p>
+            {partidos.length === 0 ? (
+              <p className="mt-5 rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+                No hay partidos registrados en esta temporada.
+              </p>
+            ) : (
+              <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {partidos.map((partido) => (
+                  <article key={partido.id} className="rounded-xl border border-slate-100 bg-slate-50/50 p-3">
+                    <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-slate-500">{partido.fecha}</span>
+                      <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        {partido.estado}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 px-1 py-1 text-sm">
+                      <span className="w-2/5 font-bold text-slate-800">{partido.local}</span>
+                      <span className="rounded border border-slate-200 bg-white px-2.5 py-1 font-black text-slate-900 shadow-sm">
+                        {partido.marcador}
+                      </span>
+                      <span className="w-2/5 text-right font-bold text-slate-800">{partido.visita}</span>
+                    </div>
+                    <p className="mt-2 text-center text-[10px] text-slate-400">{partido.estadio}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {!cargando && !error && competicion && estadisticas.length > 0 && (
           <>
             <section aria-label="Jugadores destacados" className="grid gap-4 md:grid-cols-3">
               {DESTACADOS.map((destacado) => {
@@ -181,7 +235,7 @@ export default function PaginaEstadisticas() {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-display text-5xl leading-none text-rnfc-navy">
-                        {lider ? formatearValor(destacado.campo, lider[destacado.campo]) : '—'}
+                        {lider ? lider[destacado.campo] : '—'}
                       </p>
                       <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-slate-400">
                         {destacado.unidad}
@@ -224,14 +278,20 @@ export default function PaginaEstadisticas() {
                   <input
                     type="search"
                     value={busqueda}
-                    onChange={(e) => setBusqueda(e.target.value)}
+                    onChange={(e) => {
+                      setBusqueda(e.target.value);
+                      setPagina(1);
+                    }}
                     placeholder="Buscar jugador..."
                     aria-label="Buscar jugador"
                     className="rounded-full border border-slate-200 px-4 py-2 text-sm outline-none focus:border-rnfc-red focus:ring-2 focus:ring-rnfc-red/15"
                   />
                   <select
                     value={club}
-                    onChange={(e) => setClub(e.target.value)}
+                    onChange={(e) => {
+                      setClub(e.target.value);
+                      setPagina(1);
+                    }}
                     aria-label="Filtrar por club"
                     className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm outline-none focus:border-rnfc-red focus:ring-2 focus:ring-rnfc-red/15"
                   >
@@ -260,7 +320,10 @@ export default function PaginaEstadisticas() {
                           <th key={columna.campo} scope="col" className="px-2 py-3 text-center" aria-sort={orden === columna.campo ? 'descending' : 'none'}>
                             <button
                               type="button"
-                              onClick={() => setOrden(columna.campo)}
+                              onClick={() => {
+                                setOrden(columna.campo);
+                                setPagina(1);
+                              }}
                               title={columna.largo}
                               className={`rounded-full px-2.5 py-1 transition ${
                                 orden === columna.campo ? 'bg-rnfc-red text-white' : 'hover:bg-slate-200'
@@ -273,9 +336,9 @@ export default function PaginaEstadisticas() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-slate-700">
-                      {filasTabla.map((fila, indice) => (
+                      {filasPagina.map((fila, indice) => (
                         <tr key={fila.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 text-center text-xs font-bold text-slate-400">{indice + 1}</td>
+                          <td className="px-4 py-3 text-center text-xs font-bold text-slate-400">{inicioPagina + indice + 1}</td>
                           <td className="px-4 py-3">
                             <p className="whitespace-nowrap font-bold text-slate-800">{fila.jugador}</p>
                             <p className="whitespace-nowrap text-xs text-slate-400">{fila.club}</p>
@@ -287,7 +350,7 @@ export default function PaginaEstadisticas() {
                                 orden === columna.campo ? 'font-extrabold text-rnfc-navy' : ''
                               }`}
                             >
-                              {formatearValor(columna.campo, fila[columna.campo])}
+                              {fila[columna.campo]}
                             </td>
                           ))}
                         </tr>
@@ -295,6 +358,16 @@ export default function PaginaEstadisticas() {
                     </tbody>
                   </table>
                 </div>
+              )}
+
+              {filasTabla.length > 0 && (
+                <Paginador
+                  paginaActual={paginaVisible}
+                  totalElementos={filasTabla.length}
+                  porPagina={JUGADORES_POR_PAGINA}
+                  onCambiar={setPagina}
+                  etiqueta="jugadores"
+                />
               )}
             </section>
           </>

@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { TournamentBanner } from '../components/TournamentBanner';
-import { obtenerClubes } from '../services/clubes';
+import { obtenerClubesLiga as obtenerClubes, obtenerJugadoresLiga as obtenerJugadores } from '../services/espn';
 import { obtenerGoleadores, obtenerPartidos, obtenerPosiciones } from '../services/torneo';
-import { obtenerJugadores } from '../services/jugadores';
 import type { GoleadorConJugador, PartidoTorneo, PosicionTorneo } from '../types/Torneo';
 import type { JugadorConClub } from '../types/Jugador';
-
-const jornadas = [7, 8, 9];
 
 function claseResultado(resultado: 'V' | 'E' | 'D') {
   if (resultado === 'V') return 'bg-emerald-500';
@@ -16,7 +13,8 @@ function claseResultado(resultado: 'V' | 'E' | 'D') {
 }
 
 export default function Tournament() {
-  const [jornada, setJornada] = useState(8);
+  // null = la jornada actual (la última con partidos jugados)
+  const [jornadaElegida, setJornadaElegida] = useState<number | null>(null);
   const [posiciones, setPosiciones] = useState<PosicionTorneo[]>([]);
   const [partidos, setPartidos] = useState<PartidoTorneo[]>([]);
   const [goleadores, setGoleadores] = useState<GoleadorConJugador[]>([]);
@@ -97,6 +95,16 @@ export default function Tournament() {
     );
   }
 
+  const jornadas = [...new Set(partidos.map((partido) => partido.jornada))].sort((a, b) => a - b);
+  const totalJornadas = jornadas.at(-1) ?? 0;
+  const jornadaActual = Math.max(
+    0,
+    ...partidos.filter((partido) => partido.estado === 'Finalizado').map((partido) => partido.jornada),
+  ) || jornadas[0] || 1;
+  const jornada = jornadaElegida ?? jornadaActual;
+  // Botones de las 2 jornadas antes y después de la elegida
+  const jornadasVisibles = jornadas.filter((numero) => Math.abs(numero - jornada) <= 2);
+
   const partidosJornada = partidos
     .filter((partido) => partido.jornada === jornada)
     .sort((a, b) => a.id - b.id);
@@ -105,7 +113,7 @@ export default function Tournament() {
 
   return (
     <main className="mx-auto flex w-full max-w-360 flex-1 flex-col space-y-7 px-4 py-7 sm:px-6 lg:px-8">
-      <TournamentBanner jornada={jornada} />
+      <TournamentBanner jornada={jornadaActual} totalJornadas={totalJornadas} totalClubes={posiciones.length} />
 
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
         <section className="space-y-6 lg:col-span-8" aria-label="Tabla del torneo">
@@ -113,7 +121,7 @@ export default function Tournament() {
             <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-base font-bold text-slate-900">Tabla de Posiciones</h2>
-                <p className="text-[11px] font-medium text-slate-400">Datos de muestra · Fecha 8</p>
+                <p className="text-[11px] font-medium text-slate-400">Fuente: ESPN · Fecha {jornadaActual}</p>
               </div>
               <div className="flex flex-wrap gap-3 text-[11px] font-medium text-slate-600">
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />Copa Libertadores</span>
@@ -189,12 +197,12 @@ export default function Tournament() {
             <div className="mb-4 flex flex-col justify-between gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center">
               <h2 className="text-sm font-bold text-slate-800">Fixture / Jornadas</h2>
               <div className="flex items-center overflow-hidden rounded-md border border-slate-200 text-xs font-semibold" aria-label="Seleccionar jornada">
-                {jornadas.map((numero) => (
+                {jornadasVisibles.map((numero) => (
                   <button
                     key={numero}
                     type="button"
                     aria-pressed={jornada === numero}
-                    onClick={() => setJornada(numero)}
+                    onClick={() => setJornadaElegida(numero)}
                     className={`px-2.5 py-1 transition-colors ${jornada === numero ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
                   >
                     F{numero}
@@ -202,9 +210,9 @@ export default function Tournament() {
                 ))}
               </div>
             </div>
-            <p className="mb-3 text-xs text-slate-400">Jornada {jornada} · fixture de muestra</p>
+            <p className="mb-3 text-xs text-slate-400">Jornada {jornada} · Fuente: ESPN</p>
             {partidosJornada.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No hay partidos de muestra registrados para esta jornada.</p>
+              <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No hay partidos registrados para esta jornada.</p>
             ) : (
               <div className="space-y-3">
                 {partidosJornada.map((partido) => (
@@ -226,11 +234,11 @@ export default function Tournament() {
           </section>
 
           <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <h2 className="border-b border-slate-100 p-4 text-sm font-bold text-slate-800">Tabla de Goleadores <span className="font-normal text-slate-400">· muestra</span></h2>
+            <h2 className="border-b border-slate-100 p-4 text-sm font-bold text-slate-800">Tabla de Goleadores <span className="font-normal text-slate-400">· ESPN</span></h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50 text-[10px] font-bold uppercase text-slate-400">
-                  <tr><th className="px-3 py-2.5 text-center">#</th><th className="px-2 py-2.5">Jugador</th><th className="px-2 py-2.5">Club</th><th className="px-2 py-2.5 text-center">Penal</th><th className="px-3 py-2.5 text-center">Goles</th></tr>
+                  <tr><th className="px-3 py-2.5 text-center">#</th><th className="px-2 py-2.5">Jugador</th><th className="px-2 py-2.5">Club</th><th className="px-3 py-2.5 text-center">Goles</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
                   {goleadoresOrdenados.map((goleador, indice) => (
@@ -238,7 +246,6 @@ export default function Tournament() {
                       <td className="px-3 py-2.5 text-center font-bold text-slate-400">{indice + 1}</td>
                       <td className="px-2 py-2.5"><p className="font-bold text-slate-900">{goleador.jugador.nombre} {goleador.jugador.apellido}</p><p className="text-[10px] text-slate-400">{goleador.jugador.nacionalidad}</p></td>
                       <td className="whitespace-nowrap px-2 py-2.5 text-[11px] text-slate-600">{goleador.jugador.club?.nombreCorto ?? 'Sin club'}</td>
-                      <td className="px-2 py-2.5 text-center text-slate-400">{goleador.golesPenal}</td>
                       <td className="px-3 py-2.5 text-center text-sm font-black text-red-600">{goleador.jugador.goles}</td>
                     </tr>
                   ))}

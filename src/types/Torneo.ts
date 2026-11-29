@@ -32,7 +32,6 @@ export interface PartidoTorneo {
 export interface GoleadorTorneo {
   id: number;
   jugadorId: number;
-  golesPenal: number;
 }
 
 export interface GoleadorConJugador extends GoleadorTorneo {

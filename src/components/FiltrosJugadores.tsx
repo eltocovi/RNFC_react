@@ -1,5 +1,5 @@
 import type { Club } from '../types/Club';
-import { PIES, POSICIONES } from '../types/Jugador';
+import { POSICIONES } from '../types/Jugador';
 import type { FiltrosJugadores as Filtros } from '../utils/jugadores';
 
 interface Props {
@@ -22,7 +22,7 @@ export default function FiltrosJugadores({ filtros, clubes, nacionalidades, onCa
 
   return (
     <section aria-label="Filtros de jugadores" className="rounded-2xl bg-rnfc-indigo p-5 shadow-lg">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <label htmlFor="filtro-texto" className={ESTILO_ETIQUETA}>Buscar jugador</label>
           <input
@@ -79,21 +79,7 @@ export default function FiltrosJugadores({ filtros, clubes, nacionalidades, onCa
             ))}
           </select>
         </div>
-
-        <div>
-          <label htmlFor="filtro-pie" className={ESTILO_ETIQUETA}>Pie dominante</label>
-          <select
-            id="filtro-pie"
-            value={filtros.pieDominante}
-            onChange={(e) => cambiar('pieDominante', e.target.value as Filtros['pieDominante'])}
-            className={ESTILO_CAMPO}
-          >
-            <option value="">Todos</option>
-            {PIES.map((pie) => (
-              <option key={pie} value={pie}>{pie}</option>
-            ))}
-          </select>
-        </div>
+        {/* Sin filtro de pie dominante: ESPN no entrega ese dato */}
       </div>
 
       <div className="mt-4 flex justify-end border-t border-white/15 pt-4">
