@@ -5,7 +5,7 @@ import JugadorCard from "../components/JugadorCard";
 import { obtenerCatalogo } from "../services/backend";
 import type { Club as ClubType } from "../types/Club";
 import type { Jugador } from "../types/Jugador";
-import { normalizar } from "../utils/jugadores";
+import { normalizar, ordenarPorDorsal } from "../utils/jugadores";
 
 type FiltroPosicion = "Todas" | "Arquero" | "Defensa" | "Mediocampista" | "Delantero";
 
@@ -49,7 +49,7 @@ export default function Club() {
 
   const club = clubes.find((item) => item.id === Number(id)) ?? (id ? undefined : clubes[0]);
   const jugadoresClub = useMemo(
-    () => jugadores.filter((jugador) => jugador.clubId === club?.id),
+    () => ordenarPorDorsal(jugadores.filter((jugador) => jugador.clubId === club?.id)),
     [club?.id, jugadores],
   );
   const jugadoresFiltrados = useMemo(() => {

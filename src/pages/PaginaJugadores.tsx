@@ -8,7 +8,7 @@ import type { SesionUsuario } from '../services/usuario';
 import type { Club } from '../types/Club';
 import type { Competicion } from '../types/Estadistica';
 import type { JugadorConClub, Posicion } from '../types/Jugador';
-import { FILTROS_VACIOS, filtrarJugadores, type FiltrosJugadores as Filtros } from '../utils/jugadores';
+import { FILTROS_VACIOS, filtrarJugadores, ordenarPorDorsal, type FiltrosJugadores as Filtros } from '../utils/jugadores';
 import {
   CUPO_TITULARES,
   claveEquipo,
@@ -148,7 +148,9 @@ export default function PaginaJugadores() {
         .map((j) => j.nacionalidad),
     ),
   ].sort((a, b) => a.localeCompare(b, 'es'));
-  const resultado = filtrarJugadores(jugadores, filtros);
+  // Con un club elegido se ve su plantel por número de camiseta
+  const filtrados = filtrarJugadores(jugadores, filtros);
+  const resultado = filtros.clubId === '' ? filtrados : ordenarPorDorsal(filtrados);
 
   // Liga de cada jugador (no las copas), para mostrarla en la tarjeta
   const ligaPorId = new Map(competiciones.filter((c) => c.tipo === 'Liga').map((c) => [c.id, c.nombre]));
