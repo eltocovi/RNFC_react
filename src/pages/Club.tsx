@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import ClubBanner from "../components/ClubBanner";
 import JugadorCard from "../components/JugadorCard";
-import { obtenerClubes } from "../services/clubes";
-import { obtenerJugadores } from "../services/jugadores";
+import { obtenerCatalogo } from "../services/backend";
 import type { Club as ClubType } from "../types/Club";
 import type { Jugador } from "../types/Jugador";
-import { normalizar } from "../utils/jugadores";
+import { normalizar, ordenarPorDorsal } from "../utils/jugadores";
 
 type FiltroPosicion = "Todas" | "Arquero" | "Defensa" | "Mediocampista" | "Delantero";
 
@@ -29,13 +28,10 @@ export default function Club() {
     async function cargar() {
       setCargando(true);
       try {
-        const [datosClubes, datosJugadores] = await Promise.all([
-          obtenerClubes(),
-          obtenerJugadores(),
-        ]);
+        const catalogo = await obtenerCatalogo();
         if (!activo) return;
-        setClubes(datosClubes);
-        setJugadores(datosJugadores);
+        setClubes(catalogo.clubes);
+        setJugadores(catalogo.jugadores);
         setError(null);
       } catch (e) {
         if (!activo) return;
@@ -53,7 +49,7 @@ export default function Club() {
 
   const club = clubes.find((item) => item.id === Number(id)) ?? (id ? undefined : clubes[0]);
   const jugadoresClub = useMemo(
-    () => jugadores.filter((jugador) => jugador.clubId === club?.id),
+    () => ordenarPorDorsal(jugadores.filter((jugador) => jugador.clubId === club?.id)),
     [club?.id, jugadores],
   );
   const jugadoresFiltrados = useMemo(() => {
@@ -175,7 +171,9 @@ export default function Club() {
             <p className="rounded-xl bg-white p-8 text-center text-slate-500 shadow-sm">No se encontraron jugadores con esos filtros.</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {jugadoresConClub.map((jugador) => <JugadorCard key={jugador.id} jugador={jugador} />)}
+              {jugadoresConClub.map((jugador) => (
+                <JugadorCard key={jugador.id} jugador={jugador} rutaPerfil={`/jugadores/${jugador.id}`} />
+              ))}
             </div>
           )}
         </section>
@@ -185,12 +183,12 @@ export default function Club() {
             <h2 className="mb-4 border-b border-slate-100 pb-2 text-sm font-bold text-slate-900">Información registrada</h2>
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-slate-500">Nombre oficial</dt><dd className="text-right font-semibold text-slate-900">{club.nombre}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-slate-500">Ciudad</dt><dd className="text-right font-semibold text-slate-900">{club.ciudad}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-slate-500">Fundación</dt><dd className="text-right font-semibold text-slate-900">{club.fundacion}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Estadio</dt><dd className="text-right font-semibold text-slate-900">{club.estadio ?? "Sin dato"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">Entrenador</dt><dd className="text-right font-semibold text-slate-900">{club.entrenador ?? "Sin dato"}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-slate-500">Jugadores</dt><dd className="text-right font-semibold text-slate-900">{jugadoresClub.length}</dd></div>
             </dl>
             <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-relaxed text-slate-500">
-              Los datos institucionales y la plantilla se cargan desde el registro local del proyecto.
+              Datos del registro RNFC (backend), cargados desde Wikipedia (CC BY-SA 4.0).
             </p>
           </section>
         </aside>

@@ -1,5 +1,5 @@
-// Scraping de las ligas que la API de ESPN no cubre (Ascenso, Femenina, Segunda y Copa de la Liga).
-// Lee los artículos de temporada de Wikipedia en español y los artículos de cada club,
+// Scraping de las 7 competiciones del fútbol chileno (Primera, Ascenso, Femenina, Segunda, Copa Chile,
+// Supercopa y Copa de la Liga). Lee los artículos de temporada de Wikipedia en español y los de cada club,
 // y guarda clubes, posiciones, partidos, goleadores y planteles en <salida>/ligas.json
 // (por defecto data/; el backend lo usa como seed)
 //
@@ -34,13 +34,23 @@ const SIN_PLANTELES = process.argv.includes('--sin-planteles');
 const CARPETA_SALIDA = path.resolve(argumento('--salida', path.join(import.meta.dirname, '../../data')));
 const SALIDA = path.join(CARPETA_SALIDA, 'ligas.json');
 
-// Mismos ids que las competiciones de db.json
+// Mismos ids que las competiciones de la app (src/services/estadisticas.ts)
 const LIGAS = [
+  { id: 1, nombre: 'Liga de Primera', tipo: 'Liga', genero: 'masculino', articulo: `Liga de Primera ${TEMPORADA}` },
   { id: 2, nombre: 'Liga de Ascenso', tipo: 'Liga', genero: 'masculino', articulo: `Liga de Ascenso de Chile ${TEMPORADA}` },
   { id: 3, nombre: 'Liga Femenina', tipo: 'Liga', genero: 'femenino', articulo: `Liga Femenina de Chile ${TEMPORADA}` },
   { id: 4, nombre: 'Liga de Segunda', tipo: 'Liga', genero: 'masculino', articulo: `Segunda División Profesional de Chile ${TEMPORADA}` },
+  { id: 5, nombre: 'Copa Chile', tipo: 'Copa', genero: 'masculino', articulo: `Copa Chile ${TEMPORADA}` },
+  { id: 6, nombre: 'Supercopa de Chile', tipo: 'Copa', genero: 'masculino', articulo: `Supercopa de Chile ${TEMPORADA}` },
   { id: 7, nombre: 'Copa de la Liga', tipo: 'Copa', genero: 'masculino', articulo: `Copa de la Liga de Chile ${TEMPORADA}` },
 ];
+
+// En la tabla de equipos participantes también hay enlaces a competiciones
+// ("Liga de Primera 2026", "Copa Chile 2025"...) que no son clubes
+function esCompeticion(enlace) {
+  const texto = `${enlace.texto} ${enlace.titulo}`;
+  return /\b(19|20)\d{2}\b/.test(texto) || /^(copa|liga|campeonato|supercopa|primera|segunda|torneo)\b/i.test(enlace.texto);
+}
 
 // ---------- registro de clubes de una liga ----------
 
@@ -321,7 +331,7 @@ async function scrapearLiga(liga) {
     const participantes = tablas.find(({ seccion }) => seccion.some((s) => /equipos participantes/i.test(s)));
     if (participantes) {
       for (const enlace of enlacesArticulos($, participantes.tabla)) {
-        if (enlace.existe && !/^\d{4}$|liga de|primera|ascenso|segunda/i.test(enlace.texto)) {
+        if (enlace.existe && !esCompeticion(enlace)) {
           registro.registrar({ nombre: enlace.texto, wikipedia: enlace.titulo });
         }
       }

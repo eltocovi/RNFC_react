@@ -1,4 +1,4 @@
-import type { JugadorConClub, PieDominante, Posicion } from '../types/Jugador';
+import type { Jugador, JugadorConClub, PieDominante, Posicion } from '../types/Jugador';
 
 // Valores del panel de filtros ('' = Todos)
 export interface FiltrosJugadores {
@@ -42,6 +42,17 @@ export function filtrarJugadores(jugadores: JugadorConClub[], filtros: FiltrosJu
       (filtros.competicionId === '' || (j.competiciones ?? []).includes(Number(filtros.competicionId)))
     );
   });
+}
+
+// Plantel de un club por número: dorsal de menor a mayor, los sin dorsal (0) al final y los
+// empates por apellido
+export function ordenarPorDorsal<T extends Pick<Jugador, 'dorsal' | 'nombre' | 'apellido'>>(jugadores: T[]): T[] {
+  const numero = (jugador: T) => (jugador.dorsal > 0 ? jugador.dorsal : Number.POSITIVE_INFINITY);
+  return [...jugadores].sort(
+    (a, b) =>
+      numero(a) - numero(b) ||
+      `${a.apellido} ${a.nombre}`.localeCompare(`${b.apellido} ${b.nombre}`, 'es'),
+  );
 }
 
 export function calcularEdad(fechaNacimiento: string): number {

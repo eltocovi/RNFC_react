@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
-import { ID_COPA_CHILE, ID_SUPERCOPA } from '../services/estadisticas';
+import {
+  ID_COPA_CHILE,
+  ID_COPA_DE_LA_LIGA,
+  ID_LIGA_ASCENSO,
+  ID_LIGA_FEMENINA,
+  ID_LIGA_PRIMERA,
+  ID_LIGA_SEGUNDA,
+  ID_SUPERCOPA,
+  rutaCompeticion,
+} from '../services/estadisticas';
 import type { SesionUsuario } from '../services/usuario';
 import BuscadorNavbar from './BuscadorNavbar';
 
@@ -23,9 +32,13 @@ const ENLACES = [
 
 // Competiciones con datos y la página general de estadísticas
 const COMPETICIONES = [
-  { texto: 'Liga de Primera', ruta: '/tournaments' },
-  { texto: 'Copa Chile', ruta: `/estadisticas?competicion=${ID_COPA_CHILE}` },
-  { texto: 'Supercopa de Chile', ruta: `/estadisticas?competicion=${ID_SUPERCOPA}` },
+  { texto: 'Liga de Primera', ruta: rutaCompeticion(ID_LIGA_PRIMERA) },
+  { texto: 'Liga de Ascenso', ruta: rutaCompeticion(ID_LIGA_ASCENSO) },
+  { texto: 'Liga Femenina', ruta: rutaCompeticion(ID_LIGA_FEMENINA) },
+  { texto: 'Liga de Segunda', ruta: rutaCompeticion(ID_LIGA_SEGUNDA) },
+  { texto: 'Copa Chile', ruta: rutaCompeticion(ID_COPA_CHILE) },
+  { texto: 'Supercopa de Chile', ruta: rutaCompeticion(ID_SUPERCOPA) },
+  { texto: 'Copa de la Liga', ruta: rutaCompeticion(ID_COPA_DE_LA_LIGA) },
   { texto: 'Estadísticas', ruta: '/estadisticas' },
 ];
 
@@ -69,7 +82,8 @@ export default function Navbar({ sesion, onCerrarSesion }: NavbarProps) {
   };
 
   // Competiciones queda marcado también dentro de sus páginas
-  const competicionActiva = ['/tournaments', '/estadisticas'].includes(location.pathname);
+  const competicionActiva =
+    ['/tournaments', '/estadisticas'].includes(location.pathname) || location.pathname.startsWith('/competiciones/');
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-linear-to-r from-rnfc-red-dark via-rnfc-red to-[#a30f22] shadow-lg shadow-rnfc-red-dark/20">
