@@ -68,6 +68,7 @@ const pedirEstadisticas = cacheada(() => obtenerJson<EstadisticaApi[]>(`${API}/e
 const pedirPalmares = cacheada(() => obtenerJson<PalmaresApi[]>(`${API}/palmares`));
 
 export const obtenerNacionalidadesBackend = pedirNacionalidades;
+export const obtenerJugadoresBackend = pedirJugadores;
 
 // Después de crear, editar o borrar un jugador: lo siguiente que se consulte se vuelve a pedir al backend
 export function olvidarDatosBackend(): void {

@@ -186,6 +186,17 @@ export default function GestionJugadoresGestor() {
   }, [version]);
 
   const bloqueado = procesando || cargando || !opciones;
+
+  // El dorsal es único en el club: si otro jugador ya lo usa, el backend se lo quita al guardar
+  const ocupante =
+    valores.dorsal && valores.idClubActual
+      ? opciones?.dorsales.find(
+          (d) =>
+            d.idClub === Number(valores.idClubActual) &&
+            d.dorsal === Number(valores.dorsal) &&
+            d.idJugador !== editandoId,
+        )
+      : undefined;
   const nombreDe = (lista: { id: number; nombre: string }[] | undefined, idBuscado: number) =>
     lista?.find((opcion) => opcion.id === idBuscado)?.nombre;
 
@@ -303,8 +314,9 @@ export default function GestionJugadoresGestor() {
       // Si el perfil falla, el siguiente intento edita este jugador en vez de crear otro
       setEditandoId(idJugador);
       await guardarPerfil(idJugador, aPerfil(valores, trayectoria));
+      const textoExito = original === null ? 'Jugador creado con su perfil.' : 'Cambios guardados.';
       setExito({
-        texto: original === null ? 'Jugador creado con su perfil.' : 'Cambios guardados.',
+        texto: ocupante ? `${textoExito} ${ocupante.nombre} quedó sin el dorsal ${ocupante.dorsal}.` : textoExito,
         idJugador,
       });
       limpiarFormulario();
@@ -421,7 +433,19 @@ export default function GestionJugadoresGestor() {
             </div>
             <div>
               {etiqueta('dorsal', 'Dorsal')}
-              {entrada('dorsal', { type: 'number', min: 1, max: 99, step: 1 })}
+              {entrada('dorsal', {
+                type: 'number',
+                min: 1,
+                max: 99,
+                step: 1,
+                'aria-describedby': ocupante ? `${id}-dorsal-ocupado` : undefined,
+              })}
+              {ocupante && (
+                <p id={`${id}-dorsal-ocupado`} aria-live="polite" className="mt-1.5 text-xs font-semibold text-amber-700">
+                  El {ocupante.dorsal} de {nombreDe(opciones?.clubes, ocupante.idClub)} es de {ocupante.nombre}: al guardar
+                  quedará sin dorsal.
+                </p>
+              )}
             </div>
             <div>
               {etiqueta('alturaM', 'Altura (m)')}

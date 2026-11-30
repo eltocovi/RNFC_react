@@ -2,7 +2,7 @@
 // con su ficha, su perfil (foto, resumen, datos personales) y su trayectoria.
 // Las escrituras van con el token de la sesión (ver usuario.ts).
 import { obtenerJson } from './api';
-import { obtenerClubesBackend, obtenerNacionalidadesBackend, olvidarDatosBackend } from './backend';
+import { obtenerClubesBackend, obtenerJugadoresBackend, obtenerNacionalidadesBackend, olvidarDatosBackend } from './backend';
 import { SESION_VENCIDA, avisarSesionVencida, tokenSesion } from './usuario';
 import type { JugadorApi, PerfilApi } from '../types/Backend';
 
@@ -13,11 +13,20 @@ export interface Opcion {
   nombre: string;
 }
 
+// Dorsal de cada jugador del registro, para avisar si el elegido ya está ocupado en el club
+export interface DorsalOcupado {
+  idJugador: number;
+  nombre: string;
+  idClub: number;
+  dorsal: number;
+}
+
 export interface OpcionesJugador {
   clubes: Opcion[];
   nacionalidades: Opcion[];
   posiciones: Opcion[];
   pies: Opcion[];
+  dorsales: DorsalOcupado[];
 }
 
 // Ficha básica, con los nombres de campo del backend. fechaNac va como "dd-MM-yyyy"
@@ -116,11 +125,12 @@ export async function obtenerMisJugadores(): Promise<JugadorApi[]> {
 
 // Listas para los select del formulario (rutas públicas)
 export async function obtenerOpcionesJugador(): Promise<OpcionesJugador> {
-  const [clubes, nacionalidades, posiciones, pies] = await Promise.all([
+  const [clubes, nacionalidades, posiciones, pies, jugadores] = await Promise.all([
     obtenerClubesBackend(),
     obtenerNacionalidadesBackend(),
     obtenerJson<{ idPosicionJugador: number; descripcion: string }[]>(`${API}/posicion`),
     obtenerJson<{ idPieDominante: number; descripcion: string }[]>(`${API}/piedominante`),
+    obtenerJugadoresBackend(),
   ]);
   const porNombre = (a: Opcion, b: Opcion) => a.nombre.localeCompare(b.nombre, 'es');
   return {
@@ -128,6 +138,9 @@ export async function obtenerOpcionesJugador(): Promise<OpcionesJugador> {
     nacionalidades: nacionalidades.map((n) => ({ id: n.id_nacionalidad, nombre: n.nombre })).sort(porNombre),
     posiciones: posiciones.map((p) => ({ id: p.idPosicionJugador, nombre: p.descripcion })),
     pies: pies.map((p) => ({ id: p.idPieDominante, nombre: p.descripcion })),
+    dorsales: jugadores.flatMap((j) =>
+      j.dorsal ? [{ idJugador: j.idJugador, nombre: `${j.pNombre} ${j.pApellido}`, idClub: j.idClubActual, dorsal: j.dorsal }] : [],
+    ),
   };
 }
 
