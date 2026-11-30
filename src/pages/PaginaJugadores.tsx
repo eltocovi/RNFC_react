@@ -135,8 +135,25 @@ export default function PaginaJugadores() {
     }
   }
 
-  const nacionalidades = [...new Set(jugadores.map((j) => j.nacionalidad))].sort();
+  // Jugadores de la competición elegida: de ellos salen las opciones de club y nacionalidad
+  const idCompeticion = filtros.competicionId === '' ? null : Number(filtros.competicionId);
+  const jugadoresCompeticion =
+    idCompeticion == null ? jugadores : jugadores.filter((j) => j.competiciones?.includes(idCompeticion));
+  const idsClubesCompeticion = new Set(jugadoresCompeticion.map((j) => j.clubId));
+  const clubesCompeticion = clubes.filter((club) => idsClubesCompeticion.has(club.id));
+  const nacionalidades = [
+    ...new Set(
+      jugadoresCompeticion
+        .filter((j) => filtros.clubId === '' || j.clubId === Number(filtros.clubId))
+        .map((j) => j.nacionalidad),
+    ),
+  ].sort((a, b) => a.localeCompare(b, 'es'));
   const resultado = filtrarJugadores(jugadores, filtros);
+
+  // Liga de cada jugador (no las copas), para mostrarla en la tarjeta
+  const ligaPorId = new Map(competiciones.filter((c) => c.tipo === 'Liga').map((c) => [c.id, c.nombre]));
+  const ligaDe = (competicionesJugador: number[] = []) =>
+    competicionesJugador.map((id) => ligaPorId.get(id)).find(Boolean);
   const cupoTitularElegido = jugadorElegido
     ? CUPO_TITULARES.find((cupo) => cupo.posicion === jugadorElegido.posicion)
     : undefined;
@@ -158,8 +175,20 @@ export default function PaginaJugadores() {
   const inicioPagina = (paginaVisible - 1) * JUGADORES_POR_PAGINA;
   const jugadoresPagina = resultado.slice(inicioPagina, inicioPagina + JUGADORES_POR_PAGINA);
 
+  // Al cambiar de competición se quitan el club y la nacionalidad si no aparecen en ella
   function cambiarFiltros(nuevos: Filtros): void {
-    setFiltros(nuevos);
+    let ajustados = nuevos;
+    if (nuevos.competicionId !== filtros.competicionId && nuevos.competicionId !== '') {
+      const id = Number(nuevos.competicionId);
+      const deCompeticion = jugadores.filter((j) => j.competiciones?.includes(id));
+      if (ajustados.clubId !== '' && !deCompeticion.some((j) => j.clubId === Number(ajustados.clubId))) {
+        ajustados = { ...ajustados, clubId: '' };
+      }
+      if (ajustados.nacionalidad !== '' && !deCompeticion.some((j) => j.nacionalidad === ajustados.nacionalidad)) {
+        ajustados = { ...ajustados, nacionalidad: '' };
+      }
+    }
+    setFiltros(ajustados);
     setPagina(1);
   }
 
@@ -175,7 +204,7 @@ export default function PaginaJugadores() {
       <FiltrosJugadores
         filtros={filtros}
         competiciones={competiciones}
-        clubes={clubes}
+        clubes={clubesCompeticion}
         nacionalidades={nacionalidades}
         onCambiar={cambiarFiltros}
         onLimpiar={() => cambiarFiltros(FILTROS_VACIOS)}
@@ -220,6 +249,7 @@ export default function PaginaJugadores() {
                     key={jugador.id}
                     jugador={jugador}
                     rutaPerfil={`/jugadores/${jugador.id}`}
+                    liga={ligaDe(jugador.competiciones)}
                     onSeleccionar={usuarioComunId ? () => elegirJugador(jugador) : undefined}
                     seleccionado={jugadoresElegidos.has(jugador.id)}
                   />

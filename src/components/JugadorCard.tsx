@@ -12,11 +12,12 @@ const COLOR_POSICION: Record<Posicion, string> = {
 interface Props {
   jugador: JugadorConClub;
   rutaPerfil?: string; // si se indica, el nombre lleva al perfil del jugador
+  liga?: string; // liga en que juega su club
   onSeleccionar?: () => void;
   seleccionado?: boolean;
 }
 
-export default function JugadorCard({ jugador, rutaPerfil, onSeleccionar, seleccionado = false }: Props) {
+export default function JugadorCard({ jugador, rutaPerfil, liga, onSeleccionar, seleccionado = false }: Props) {
   const { club } = jugador;
   const nombre = `${jugador.nombre} ${jugador.apellido}`;
 
@@ -44,6 +45,7 @@ export default function JugadorCard({ jugador, rutaPerfil, onSeleccionar, selecc
         {club?.escudo && <img src={club.escudo} alt="" className="h-5 w-5 object-contain" />}
         <span>{club?.nombreCorto ?? 'Sin club'}</span>
       </div>
+      {liga && <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">{liga}</p>}
 
       {/* Datos del jugador */}
       <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-sm">
