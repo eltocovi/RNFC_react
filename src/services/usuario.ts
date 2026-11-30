@@ -1,4 +1,5 @@
 import { ID_ROL } from '../types/Usuarios';
+import { cerrarSesionBackend, iniciarSesionBackend } from './sesionBackend';
 import type { RolUsuario, Usuario } from '../types/Usuarios';
 
 // Tipos
@@ -255,6 +256,8 @@ export async function iniciarSesion(
   }
 
   localStorage.setItem(TOKEN_KEY, token);
+  // Token del backend para gestionar jugadores. Si falla, la sesión sigue igual (ver sesionBackend)
+  await iniciarSesionBackend(correo, pass);
 
   return { token, sesion, usuario: sinPass(usuario) };
 }
@@ -262,12 +265,14 @@ export async function iniciarSesion(
 export async function obtenerSesion(): Promise<SesionUsuario | null> {
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) {
+    cerrarSesionBackend();
     return null;
   }
 
   const sesion = await verificarToken(token);
   if (!sesion) {
     localStorage.removeItem(TOKEN_KEY);
+    cerrarSesionBackend();
   }
 
   return sesion;
@@ -275,6 +280,7 @@ export async function obtenerSesion(): Promise<SesionUsuario | null> {
 
 export function cerrarSesion(): void {
   localStorage.removeItem(TOKEN_KEY);
+  cerrarSesionBackend();
 }
 
 // GET - Todos los usuarios

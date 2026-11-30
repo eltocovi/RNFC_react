@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import TarjetaRanking from '../components/TarjetaRanking';
+import { buscarIdJugador } from '../services/backend';
 import {
   ID_COPA_CHILE,
   ID_COPA_DE_LA_LIGA,
@@ -48,13 +49,24 @@ const ESTILO_COMPETICION =
 export default function Home() {
   const [estadisticas, setEstadisticas] = useState<EstadisticaJugador[]>([]);
   const [errorEstadisticas, setErrorEstadisticas] = useState<string | null>(null);
+  // Id en el registro (backend) de cada destacado, para enlazar a su perfil
+  const [idsPerfil, setIdsPerfil] = useState<Map<string, number>>(new Map());
 
   // Rankings de la Liga de Primera: mismos datos que la página /estadisticas
   useEffect(() => {
     let activo = true;
     obtenerEstadisticasPorCompeticion(ID_LIGA_PRIMERA)
-      .then((datos) => {
-        if (activo) setEstadisticas(datos);
+      .then(async (datos) => {
+        if (!activo) return;
+        setEstadisticas(datos);
+        const lideres = CATEGORIAS_DESTACADAS.flatMap(({ campo }) => obtenerLider(datos, campo) ?? []);
+        // Si el backend no responde, las tarjetas se muestran igual, sin enlace
+        const ids = await Promise.all(
+          lideres.map((lider) => buscarIdJugador(lider.jugador, lider.club).catch(() => undefined)),
+        );
+        if (activo) {
+          setIdsPerfil(new Map(lideres.flatMap((lider, i) => (ids[i] ? [[lider.jugador, ids[i]] as const] : []))));
+        }
       })
       .catch((e: unknown) => {
         if (activo) setErrorEstadisticas(e instanceof Error ? e.message : 'Ocurrió un error inesperado.');
@@ -76,6 +88,7 @@ export default function Home() {
         escudo: lider.escudo,
         valor: lider[campo],
         foto: FOTOS_JUGADORES[lider.jugador],
+        idPerfil: idsPerfil.get(lider.jugador),
       },
     ];
   });
@@ -337,130 +350,146 @@ export default function Home() {
             {COMPETICIONES.map((competicion) => {
               const contenido = (
                 <>
-                  <div className="flex h-32 w-full items-center justify-center sm:h-36">
-                    <img
-                      src={competicion.imagen}
-                      alt=""
-                      className={`max-h-full max-w-full object-contain transition duration-300 ${
-                        competicion.ruta ? 'group-hover:scale-105' : 'opacity-60 grayscale'
-                      }`}
-                      loading="lazy"
-                    />
+                <div className="flex h-32 w-full items-center justify-center sm:h-36">
+                  <img
+                    src={competicion.imagen}
+                    alt=""
+                    className={`max-h-full max-w-full object-contain transition duration-300 ${
+                      competicion.ruta ? 'group-hover:scale-105' : 'opacity-60 grayscale'
+                    }`}
+                    loading="lazy"
+                  />
+                </div>
+                <h3 className="mt-3 text-sm font-bold text-slate-700">{competicion.nombre}</h3>
+                {!competicion.ruta && (
+                  <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-wider text-slate-400">
+                    Sin datos disponibles
+                  </p>
+                )}
+              </>
+            );
+
+            return competicion.ruta ? (
+              <Link
+                key={competicion.nombre}
+                to={competicion.ruta}
+                className={`${ESTILO_COMPETICION} hover:-translate-y-1 hover:border-rnfc-red/20 hover:bg-white hover:shadow-xl`}
+              >
+                {contenido}
+              </Link>
+            ) : (
+              <article key={competicion.nombre} className={ESTILO_COMPETICION}>
+                {contenido}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <section id="jugadores" className="scroll-mt-28 bg-slate-100 py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-rnfc-red">
+            Figuras del campeonato
+          </p>
+          <h2 className="mt-2 font-display text-4xl uppercase tracking-wide text-slate-900 sm:text-5xl">
+            Jugadores destacados
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
+            Los nombres que marcan la diferencia en la temporada, con sus registros más relevantes.
+          </p>
+        </div>
+
+        {destacados.length === 0 && (
+          <p
+            role={errorEstadisticas ? 'alert' : undefined}
+            className={`mt-12 text-center text-sm ${errorEstadisticas ? 'font-semibold text-red-700' : 'text-slate-500'}`}
+          >
+            {errorEstadisticas ?? 'Cargando jugadores destacados...'}
+          </p>
+        )}
+
+        <div className="mt-12 flex flex-wrap justify-center gap-6">
+          {destacados.map((jugador) => {
+            const contenido = (
+              <>
+                  <div className="flex items-center justify-center gap-2 bg-linear-to-r from-rnfc-red-dark via-rnfc-red to-[#a30f22] py-3 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white">
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="m12 3 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8L12 3Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    {jugador.categoria}
                   </div>
-                  <h3 className="mt-3 text-sm font-bold text-slate-700">{competicion.nombre}</h3>
-                  {!competicion.ruta && (
-                    <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-wider text-slate-400">
-                      Sin datos disponibles
+
+                  <div className="relative h-64 bg-rnfc-blue">
+                    {jugador.foto ? (
+                      <img
+                        src={jugador.foto}
+                        alt={jugador.nombre}
+                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      // Sin foto: escudo del club en grande sobre el fondo
+                      <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-rnfc-blue to-rnfc-navy">
+                        {jugador.escudo && (
+                          <img
+                            src={jugador.escudo}
+                            alt=""
+                            className="h-36 w-36 object-contain opacity-90 drop-shadow-xl transition duration-500 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        )}
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/50 to-transparent" />
+                    {jugador.escudo && (
+                      <img
+                        src={jugador.escudo}
+                        alt={`Escudo de ${jugador.club}`}
+                        className="absolute -bottom-7 right-5 h-16 w-16 rounded-full border-4 border-white bg-white object-contain p-1.5 shadow-lg"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+
+                  <div className="px-5 pb-6 pt-10 text-center">
+                    <h3 className="font-display text-3xl tracking-wide text-slate-900">
+                      {jugador.nombre}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-slate-500">{jugador.club}</p>
+                    <p className="mt-4 font-display text-5xl leading-none text-rnfc-navy">
+                      {jugador.valor}
                     </p>
+                    <p className="mt-1 text-[0.64rem] font-bold uppercase tracking-[0.18em] text-slate-400">
+                      {jugador.unidad}
+                    </p>
+                  </div>
+                  {jugador.idPerfil && (
+                    <p className="-mt-2 pb-5 text-center text-sm font-bold text-rnfc-red group-hover:underline">Ver perfil →</p>
                   )}
                 </>
               );
-
-              return competicion.ruta ? (
-                <Link
-                  key={competicion.nombre}
-                  to={competicion.ruta}
-                  className={`${ESTILO_COMPETICION} hover:-translate-y-1 hover:border-rnfc-red/20 hover:bg-white hover:shadow-xl`}
+              return (
+                <article
+                  key={jugador.categoria}
+                  className="group w-full max-w-xs overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-900/10 transition hover:-translate-y-1.5 hover:shadow-2xl sm:w-80"
                 >
-                  {contenido}
-                </Link>
-              ) : (
-                <article key={competicion.nombre} className={ESTILO_COMPETICION}>
-                  {contenido}
+                  {jugador.idPerfil ? (
+                    <Link to={`/jugadores/${jugador.idPerfil}`} className="block">
+                      {contenido}
+                    </Link>
+                  ) : (
+                    contenido
+                  )}
                 </article>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      <section id="jugadores" className="scroll-mt-28 bg-slate-100 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-rnfc-red">
-              Figuras del campeonato
-            </p>
-            <h2 className="mt-2 font-display text-4xl uppercase tracking-wide text-slate-900 sm:text-5xl">
-              Jugadores destacados
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
-              Los nombres que marcan la diferencia en la temporada, con sus registros más relevantes.
-            </p>
-          </div>
-
-          {destacados.length === 0 && (
-            <p
-              role={errorEstadisticas ? 'alert' : undefined}
-              className={`mt-12 text-center text-sm ${errorEstadisticas ? 'font-semibold text-red-700' : 'text-slate-500'}`}
-            >
-              {errorEstadisticas ?? 'Cargando jugadores destacados...'}
-            </p>
-          )}
-
-          <div className="mt-12 flex flex-wrap justify-center gap-6">
-            {destacados.map((jugador) => (
-              <article
-                key={jugador.categoria}
-                className="group w-full max-w-xs overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-900/10 transition hover:-translate-y-1.5 hover:shadow-2xl sm:w-80"
-              >
-                <div className="flex items-center justify-center gap-2 bg-linear-to-r from-rnfc-red-dark via-rnfc-red to-[#a30f22] py-3 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path
-                      d="m12 3 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8L12 3Z"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  {jugador.categoria}
-                </div>
-
-                <div className="relative h-64 bg-rnfc-blue">
-                  {jugador.foto ? (
-                    <img
-                      src={jugador.foto}
-                      alt={jugador.nombre}
-                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  ) : (
-                    // Sin foto: escudo del club en grande sobre el fondo
-                    <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-rnfc-blue to-rnfc-navy">
-                      {jugador.escudo && (
-                        <img
-                          src={jugador.escudo}
-                          alt=""
-                          className="h-36 w-36 object-contain opacity-90 drop-shadow-xl transition duration-500 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      )}
-                    </div>
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/50 to-transparent" />
-                  {jugador.escudo && (
-                    <img
-                      src={jugador.escudo}
-                      alt={`Escudo de ${jugador.club}`}
-                      className="absolute -bottom-7 right-5 h-16 w-16 rounded-full border-4 border-white bg-white object-contain p-1.5 shadow-lg"
-                      loading="lazy"
-                    />
-                  )}
-                </div>
-
-                <div className="px-5 pb-6 pt-10 text-center">
-                  <h3 className="font-display text-3xl tracking-wide text-slate-900">
-                    {jugador.nombre}
-                  </h3>
-                  <p className="mt-1 text-sm font-medium text-slate-500">{jugador.club}</p>
-                  <p className="mt-4 font-display text-5xl leading-none text-rnfc-navy">
-                    {jugador.valor}
-                  </p>
-                  <p className="mt-1 text-[0.64rem] font-bold uppercase tracking-[0.18em] text-slate-400">
-                    {jugador.unidad}
-                  </p>
-                </div>
-              </article>
-            ))}
           </div>
         </div>
       </section>

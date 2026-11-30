@@ -820,7 +820,7 @@ export default function UserPerfil() {
 
               <div className="min-w-0">
                 {seccionActiva === 'jugadores' && rolActual === 'GestorDeportivo' && (
-                  <GestionJugadoresGestor gestorId={sesion.id_usuario} />
+                  <GestionJugadoresGestor correo={sesion.correo} />
                 )}
                 {seccionActiva === 'ultimate-team' && rolActual === 'UsuarioComun' && (
                   <UltimateTeam key={sesion.id_usuario} usuarioId={sesion.id_usuario} />

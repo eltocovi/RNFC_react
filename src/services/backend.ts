@@ -42,8 +42,12 @@ const IMAGEN_COMPETICION: Record<number, string> = {
 };
 
 // Cada recurso se pide una vez por sesión; si falla se vuelve a pedir en el próximo intento
+const reinicios = new Set<() => void>();
 function cacheada<T>(cargar: () => Promise<T>): () => Promise<T> {
   let promesa: Promise<T> | undefined;
+  reinicios.add(() => {
+    promesa = undefined;
+  });
   return () => {
     promesa ??= cargar().catch((error: unknown) => {
       promesa = undefined;
@@ -62,6 +66,13 @@ const pedirTablas = cacheada(() => obtenerJson<ClasificacionApi[]>(`${API}/clasi
 const pedirPartidos = cacheada(() => obtenerJson<PartidoApi[]>(`${API}/partidos`));
 const pedirEstadisticas = cacheada(() => obtenerJson<EstadisticaApi[]>(`${API}/estadisticas-jugador`));
 const pedirPalmares = cacheada(() => obtenerJson<PalmaresApi[]>(`${API}/palmares`));
+
+export const obtenerNacionalidadesBackend = pedirNacionalidades;
+
+// Después de crear, editar o borrar un jugador: lo siguiente que se consulte se vuelve a pedir al backend
+export function olvidarDatosBackend(): void {
+  reinicios.forEach((reiniciar) => reiniciar());
+}
 
 // "20-10-1993" -> "1993-10-20"
 export function fechaIsoBackend(fecha: string | null | undefined): string | null {
@@ -183,6 +194,32 @@ export function idClubPorNombre(clubes: Club[], nombre: string): number | undefi
     }
   }
   return mejor && mejor.parecido >= 0.5 && !empate ? mejor.id : undefined;
+}
+
+// Jugador del registro que corresponde a un nombre de otra fuente (ej. un líder del ranking de ESPN).
+// Su nombre completo debe tener todas las palabras buscadas; si hay más de uno, desempata el club.
+// Si no hay ninguno (ESPN a veces escribe mal el nombre de pila: "Augosto Aguirre"), basta el
+// apellido dentro del club. Si no queda uno solo, no hay jugador
+const palabrasNombre = (texto: string): string[] => normalizar(texto).split(/[\s-]+/).filter(Boolean);
+export async function buscarIdJugador(nombre: string, club?: string): Promise<number | undefined> {
+  const buscadas = palabrasNombre(nombre);
+  if (buscadas.length === 0) return undefined;
+  const [jugadores, clubes] = await Promise.all([pedirJugadores(), obtenerClubesBackend()]);
+  const idClub = club ? idClubPorNombre(clubes, club) : undefined;
+  let candidatos = jugadores.filter((j) => {
+    const propias = new Set(palabrasNombre([j.pNombre, j.sNombre, j.pApellido, j.sApellido].filter(Boolean).join(' ')));
+    return buscadas.every((palabra) => propias.has(palabra));
+  });
+  if (candidatos.length > 1 && idClub !== undefined) {
+    candidatos = candidatos.filter((j) => j.idClubActual === idClub);
+  }
+  if (candidatos.length === 0 && idClub !== undefined && buscadas.length > 1) {
+    const apellido = buscadas[buscadas.length - 1];
+    candidatos = jugadores.filter(
+      (j) => j.idClubActual === idClub && palabrasNombre(`${j.pApellido} ${j.sApellido ?? ''}`).includes(apellido),
+    );
+  }
+  return candidatos.length === 1 ? candidatos[0].idJugador : undefined;
 }
 
 export interface Catalogo {
