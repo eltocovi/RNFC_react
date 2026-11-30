@@ -8,7 +8,6 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "api": "json-server --watch db.json --host 127.0.0.1 --port 3000",
     "scraping:ligas": "node scripts/scraping/ligas.mjs",
     "scraping:perfiles": "node scripts/scraping/perfiles.mjs"
   },
@@ -30,7 +29,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
-    "json-server": "^0.17.4",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2",
     "vite": "^8.3.4"

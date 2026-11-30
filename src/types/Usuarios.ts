@@ -6,10 +6,10 @@ export const ID_ROL: Record<RolUsuario, number> = {
   Admin: 3,
 };
 
+// Cuenta tal como la muestra la app (el backend nunca devuelve la contraseña)
 export interface Usuario {
   id: number;
-  id_tipo_usuario: number;
-  pass: string;
+  id_tipo_usuario: number; // ID_ROL; el backend usa sus propios ids de tipo de usuario
   correo: string;
   fecha_creacion: string;
   pnombre: string;

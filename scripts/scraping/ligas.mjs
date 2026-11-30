@@ -34,7 +34,7 @@ const SIN_PLANTELES = process.argv.includes('--sin-planteles');
 const CARPETA_SALIDA = path.resolve(argumento('--salida', path.join(import.meta.dirname, '../../data')));
 const SALIDA = path.join(CARPETA_SALIDA, 'ligas.json');
 
-// Mismos ids que las competiciones de db.json
+// Mismos ids que las competiciones de la app (src/services/estadisticas.ts)
 const LIGAS = [
   { id: 1, nombre: 'Liga de Primera', tipo: 'Liga', genero: 'masculino', articulo: `Liga de Primera ${TEMPORADA}` },
   { id: 2, nombre: 'Liga de Ascenso', tipo: 'Liga', genero: 'masculino', articulo: `Liga de Ascenso de Chile ${TEMPORADA}` },

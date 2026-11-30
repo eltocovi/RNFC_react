@@ -1,14 +1,12 @@
 // Panel "Mis jugadores" del Gestor Deportivo: crea, edita y borra jugadores en el backend,
 // con su ficha, su perfil (foto, resumen, datos personales) y su trayectoria.
-// Las escrituras exigen el token del backend (ver sesionBackend).
+// Las escrituras van con el token de la sesión (ver usuario.ts).
 import { obtenerJson } from './api';
 import { obtenerClubesBackend, obtenerNacionalidadesBackend, olvidarDatosBackend } from './backend';
-import { cerrarSesionBackend, tokenBackend } from './sesionBackend';
+import { SESION_VENCIDA, avisarSesionVencida, tokenSesion } from './usuario';
 import type { JugadorApi, PerfilApi } from '../types/Backend';
 
 const API = '/backend/api';
-
-export const SESION_BACKEND_VENCIDA = 'Tu conexión con el servidor de jugadores venció.';
 
 export interface Opcion {
   id: number;
@@ -65,8 +63,8 @@ export interface DatosPerfil {
 // El backend responde 400 con { campo: mensaje } y 404 con un texto "Error: ..."
 function mensajeDeError(estado: number, cuerpo: string): string {
   if (estado === 401) {
-    cerrarSesionBackend();
-    return SESION_BACKEND_VENCIDA;
+    avisarSesionVencida();
+    return SESION_VENCIDA;
   }
   if (estado === 403) return 'No tienes permiso para cambiar este jugador.';
   if (estado >= 500) return 'Ha ocurrido un error interno. Por favor, intente más tarde.';
@@ -85,8 +83,11 @@ function mensajeDeError(estado: number, cuerpo: string): string {
 
 // Petición con el token del backend. Devuelve el cuerpo como texto
 async function pedir(ruta: string, metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', cuerpo?: unknown): Promise<string> {
-  const token = tokenBackend();
-  if (!token) throw new Error(SESION_BACKEND_VENCIDA);
+  const token = tokenSesion();
+  if (!token) {
+    avisarSesionVencida();
+    throw new Error(SESION_VENCIDA);
+  }
 
   let respuesta: Response;
   try {

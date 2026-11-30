@@ -2,7 +2,7 @@ import { COPA_CHILE_ESPN, LIGA_ESPN, SUPERCOPA_ESPN, obtenerEstadisticasLiga, ob
 import type { Competicion, EstadisticaJugador } from '../types/Estadistica';
 import type { PartidoTorneo } from '../types/Torneo';
 
-// Ids de las competiciones en la app (los mismos en db.json, los scripts y el backend)
+// Ids de las competiciones en la app (los mismos en los scripts de scraping y en el backend)
 export const ID_LIGA_PRIMERA = 1;
 export const ID_LIGA_ASCENSO = 2;
 export const ID_LIGA_FEMENINA = 3;

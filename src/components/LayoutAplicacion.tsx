@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import Footer from './Footer';
 import Navbar from './Navbar';
-import { cerrarSesion as cerrarSesionServicio, obtenerSesion } from '../services/usuario';
+import { EVENTO_SESION_VENCIDA, cerrarSesion as cerrarSesionServicio, obtenerSesion } from '../services/usuario';
 import type { SesionUsuario } from '../services/usuario';
 
 function DesplazamientoRutas() {
@@ -41,6 +41,13 @@ export default function LayoutAplicacion() {
     return () => {
       activo = false;
     };
+  }, []);
+
+  // Si el backend rechaza el token (venció), la sesión se cierra también en pantalla
+  useEffect(() => {
+    const alVencer = () => setSesion(null);
+    window.addEventListener(EVENTO_SESION_VENCIDA, alVencer);
+    return () => window.removeEventListener(EVENTO_SESION_VENCIDA, alVencer);
   }, []);
 
   async function refrescarSesion(): Promise<SesionUsuario | null> {
