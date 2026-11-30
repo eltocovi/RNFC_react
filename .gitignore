@@ -5,6 +5,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!.env.production.example
 logs
 *.log
 npm-debug.log*
