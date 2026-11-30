@@ -4,7 +4,7 @@ Dos scripts de Node que leen Wikipedia en español y guardan los datos en JSON d
 
 | Comando | Qué hace | Salida |
 |---|---|---|
-| `npm run scraping:ligas` | Ligas que ESPN no cubre: Ascenso, Femenina, Segunda y Copa de la Liga | `data/ligas.json` |
+| `npm run scraping:ligas` | Las 7 competiciones: Primera, Ascenso, Femenina, Segunda, Copa Chile, Supercopa y Copa de la Liga | `data/ligas.json` |
 | `npm run scraping:perfiles` | Perfil de cada jugador (Primera + las ligas anteriores) con su foto | `data/perfiles-jugadores.json` |
 
 Conviene correr primero `scraping:ligas`, porque `scraping:perfiles` usa sus planteles.
@@ -24,7 +24,7 @@ Cada club y cada jugador trae un `codigo` estable (sale del título de su artíc
 
 ```bash
 npm run scraping:ligas -- --temporada 2026   # otra temporada (por defecto, el año actual)
-npm run scraping:ligas -- --liga 2           # solo una liga (2 Ascenso, 3 Femenina, 4 Segunda, 7 Copa de la Liga)
+npm run scraping:ligas -- --liga 2           # solo una (1 Primera, 2 Ascenso, 3 Femenina, 4 Segunda, 5 Copa Chile, 6 Supercopa, 7 Copa de la Liga)
 npm run scraping:ligas -- --sin-planteles    # sin leer los artículos de los clubes (más rápido)
 npm run scraping:ligas -- --salida carpeta   # dónde escribir los JSON (por defecto data/)
 npm run scraping:perfiles -- --limite 50     # solo los primeros 50 jugadores, para probar

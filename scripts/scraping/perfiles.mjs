@@ -1,5 +1,5 @@
 // Perfiles individuales de jugadores con foto.
-// 1. Reúne a los jugadores de los planteles de Wikipedia: Liga de Primera + las ligas de <salida>/ligas.json
+// 1. Reúne a los jugadores de los planteles de <salida>/ligas.json (las 7 competiciones)
 // 2. Lee el artículo de cada jugador (ficha, trayectoria, resumen y foto)
 // 3. Lee la página de la foto en Wikimedia Commons para guardar autor y licencia
 // Resultado: <salida>/perfiles-jugadores.json (por defecto data/; el backend lo usa como seed)
@@ -11,16 +11,7 @@ import path from 'node:path';
 import * as cheerio from 'cheerio';
 import { enParalelo, obtener, resumenHttp } from './lib/http.mjs';
 import { decimal, entero, fechaIso, limpiar, normalizar, slug } from './lib/texto.mjs';
-import {
-  LICENCIA_WIKIPEDIA,
-  cargarArticulo,
-  clubesDeTablaInformacion,
-  enlaceArticulo,
-  plantillaDeClub,
-  tablasConSeccion,
-  textoCelda,
-  tituloDesdeUrl,
-} from './lib/wikipedia.mjs';
+import { LICENCIA_WIKIPEDIA, cargarArticulo, enlaceArticulo, textoCelda, tituloDesdeUrl } from './lib/wikipedia.mjs';
 
 function argumento(nombre, porDefecto) {
   const indice = process.argv.indexOf(nombre);
@@ -39,6 +30,8 @@ const COMPETICIONES = {
   2: 'Liga de Ascenso',
   3: 'Liga Femenina',
   4: 'Liga de Segunda',
+  5: 'Copa Chile',
+  6: 'Supercopa de Chile',
   7: 'Copa de la Liga',
 };
 
@@ -69,27 +62,6 @@ function agregarCandidato(jugador, competicionId) {
   const nuevo = { ...jugador, competiciones: new Set([competicionId]), estadisticas: [] };
   candidatos.set(clave, nuevo);
   return nuevo;
-}
-
-async function jugadoresDePrimera() {
-  const articulo = await cargarArticulo(`Primera División de Chile ${TEMPORADA}`);
-  if (!articulo) {
-    console.warn('  ✗ No se encontró el artículo de la Liga de Primera');
-    return;
-  }
-  const clubes = clubesDeTablaInformacion(articulo.$, tablasConSeccion(articulo.$));
-  for (const club of clubes) {
-    if (!club.wikipedia) continue;
-    const articuloClub = await cargarArticulo(club.wikipedia);
-    const { jugadores, motivo } = articuloClub
-      ? plantillaDeClub(articuloClub, TEMPORADA, 'masculino')
-      : { jugadores: [], motivo: 'artículo no encontrado' };
-    console.log(`  · ${club.nombre}: ${jugadores.length} jugadores${motivo ? ` (${motivo})` : ''}`);
-    for (const jugador of jugadores) {
-      // Mismo codigo que el club en ligas.json (sale del título del artículo)
-      agregarCandidato({ ...jugador, club: club.nombre, clubId: slug(club.nombre), clubCodigo: slug(club.wikipedia) }, 1);
-    }
-  }
 }
 
 async function jugadoresDeLigas() {
@@ -387,8 +359,6 @@ async function crearPerfil(candidato) {
 
 async function main() {
   const inicio = Date.now();
-  console.log('▶ Planteles de la Liga de Primera (Wikipedia)');
-  await jugadoresDePrimera();
   console.log(`▶ Planteles de ${path.relative(process.cwd(), ENTRADA_LIGAS)}`);
   await jugadoresDeLigas();
 
