@@ -1,18 +1,18 @@
 import { obtenerJson } from './api';
+import { URL_ESPN } from './configuracion';
 import type { Club } from '../types/Club';
 import type { EstadisticaJugador } from '../types/Estadistica';
 import type { Jugador, Posicion } from '../types/Jugador';
 import type { GoleadorTorneo, PartidoTorneo, PosicionTorneo, ResultadoTorneo } from '../types/Torneo';
 
-// Ligas y jugadores desde la API pública de ESPN (sin key).
-// El navegador pide a /espn/... y el proxy de Vite lo reenvía a ESPN_API_URL (.env).
+// Ligas y jugadores desde la API pública de ESPN (sin key), ver configuracion.ts
 // Slugs de ESPN de cada competición (se pueden cambiar en el .env)
 export const LIGA_ESPN = import.meta.env.VITE_ESPN_LIGA || 'chi.1';
 export const COPA_CHILE_ESPN = import.meta.env.VITE_ESPN_COPA_CHILE || 'chi.copa_chi';
 export const SUPERCOPA_ESPN = import.meta.env.VITE_ESPN_SUPERCOPA || 'chi.super_cup';
 
-const urlSitio = (liga: string) => `/espn/site/v2/sports/soccer/${liga}`;
-const urlTabla = (liga: string) => `/espn/v2/sports/soccer/${liga}/standings`;
+const urlSitio = (liga: string) => `${URL_ESPN}/site/v2/sports/soccer/${liga}`;
+const urlTabla = (liga: string) => `${URL_ESPN}/v2/sports/soccer/${liga}/standings`;
 
 const POSICION_POR_CODIGO: Record<string, Posicion> = {
   G: 'Arquero',

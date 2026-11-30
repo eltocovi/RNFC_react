@@ -3,10 +3,11 @@
 // Las escrituras van con el token de la sesión (ver usuario.ts).
 import { obtenerJson } from './api';
 import { obtenerClubesBackend, obtenerJugadoresBackend, obtenerNacionalidadesBackend, olvidarDatosBackend } from './backend';
+import { URL_BACKEND } from './configuracion';
 import { SESION_VENCIDA, avisarSesionVencida, tokenSesion } from './usuario';
 import type { JugadorApi, PerfilApi } from '../types/Backend';
 
-const API = '/backend/api';
+const API = URL_BACKEND;
 
 export interface Opcion {
   id: number;

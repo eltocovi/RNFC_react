@@ -1,4 +1,5 @@
 import { obtenerJson } from './api';
+import { URL_BACKEND } from './configuracion';
 import type {
   ClasificacionApi,
   ClubApi,
@@ -17,8 +18,8 @@ import type { Jugador, PieDominante, Posicion } from '../types/Jugador';
 import { POSICIONES } from '../types/Jugador';
 import { normalizar } from '../utils/jugadores';
 
-// Backend (RNFC_Backend_Monolito). Vite reenvía /backend/... a BACKEND_API_URL (.env)
-const API = '/backend/api';
+// Backend (RNFC_Backend_Monolito), ver configuracion.ts
+const API = URL_BACKEND;
 
 // Ids que usa la app para cada competición (los del backend son autoincrementales)
 const ID_APP_POR_NOMBRE: Record<string, number> = {

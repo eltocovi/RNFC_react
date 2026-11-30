@@ -1,6 +1,7 @@
 // Cuentas y sesión, contra el backend (RNFC_Backend_Monolito, /api/usuarios).
 // El token lo firma el backend (JWT con el correo y el rol); acá solo se lee su vencimiento.
 // Cada petición protegida lo envía y el backend lo valida.
+import { URL_BACKEND } from './configuracion';
 import { ID_ROL } from '../types/Usuarios';
 import type { RolUsuario, Usuario } from '../types/Usuarios';
 
@@ -59,8 +60,8 @@ interface UsuarioApi {
 
 // Configuración
 
-const API_URL = '/backend/api/usuarios';
-const URL_TIPOS = '/backend/api/usuariotipo';
+const API_URL = `${URL_BACKEND}/usuarios`;
+const URL_TIPOS = `${URL_BACKEND}/usuariotipo`;
 const TOKEN_KEY = 'rnfc_token';
 const SESION_KEY = 'rnfc_sesion';
 const CORREO_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
