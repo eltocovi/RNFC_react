@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import FiltrosJugadores from '../components/FiltrosJugadores';
 import JugadorCard from '../components/JugadorCard';
-import {
-  obtenerClubesCompeticiones as obtenerClubes,
-  obtenerCompeticiones,
-  obtenerJugadoresCompeticiones as obtenerJugadores,
-} from '../services/estadisticas';
+import Paginador from '../components/Paginador';
+import { obtenerCatalogo, obtenerCompeticionesBackend } from '../services/backend';
 import type { SesionUsuario } from '../services/usuario';
 import type { Club } from '../types/Club';
 import type { Competicion } from '../types/Estadistica';
@@ -30,6 +27,8 @@ interface EquipoEnMemoria {
   equipo: Equipo;
 }
 
+const JUGADORES_POR_PAGINA = 24;
+
 export default function PaginaJugadores() {
   const { sesion } = useOutletContext<ContextoAutenticacion>();
   const [jugadores, setJugadores] = useState<JugadorConClub[]>([]);
@@ -38,6 +37,7 @@ export default function PaginaJugadores() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_VACIOS);
+  const [pagina, setPagina] = useState(1);
   const [intento, setIntento] = useState(0);
   const [jugadorElegido, setJugadorElegido] = useState<JugadorConClub | null>(null);
   const [equipoEnMemoria, setEquipoEnMemoria] = useState<EquipoEnMemoria | null>(null);
@@ -58,22 +58,17 @@ export default function PaginaJugadores() {
       0,
     );
 
-  // Carga jugadores y clubes, y une cada jugador con su club por clubId
+  // Carga jugadores y clubes del backend, y une cada jugador con su club por clubId
   useEffect(() => {
     let activo = true;
 
     async function cargar() {
       try {
-        const [datosJugadores, datosClubes, datosCompeticiones] = await Promise.all([
-          obtenerJugadores(),
-          obtenerClubes(),
-          obtenerCompeticiones(),
-        ]);
+        const [catalogo, datosCompeticiones] = await Promise.all([obtenerCatalogo(), obtenerCompeticionesBackend()]);
         if (!activo) return;
-        setJugadores(
-          datosJugadores.map((j) => ({ ...j, club: datosClubes.find((c) => c.id === j.clubId) })),
-        );
-        setClubes(datosClubes);
+        const clubPorId = new Map(catalogo.clubes.map((club) => [club.id, club]));
+        setJugadores(catalogo.jugadores.map((j) => ({ ...j, club: clubPorId.get(j.clubId) })));
+        setClubes(catalogo.clubes);
         setCompeticiones(datosCompeticiones);
         setError(null);
       } catch (e) {
@@ -158,6 +153,21 @@ export default function PaginaJugadores() {
       !jugadoresElegidos.has(jugadorElegido.id),
   );
 
+  // Página visible: si los filtros dejan menos páginas, se ajusta a la última
+  const paginaVisible = Math.min(pagina, Math.max(1, Math.ceil(resultado.length / JUGADORES_POR_PAGINA)));
+  const inicioPagina = (paginaVisible - 1) * JUGADORES_POR_PAGINA;
+  const jugadoresPagina = resultado.slice(inicioPagina, inicioPagina + JUGADORES_POR_PAGINA);
+
+  function cambiarFiltros(nuevos: Filtros): void {
+    setFiltros(nuevos);
+    setPagina(1);
+  }
+
+  function cambiarPagina(numero: number): void {
+    setPagina(numero);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="mb-6 text-3xl font-extrabold text-rnfc-azul">Jugadores</h1>
@@ -167,8 +177,8 @@ export default function PaginaJugadores() {
         competiciones={competiciones}
         clubes={clubes}
         nacionalidades={nacionalidades}
-        onCambiar={setFiltros}
-        onLimpiar={() => setFiltros(FILTROS_VACIOS)}
+        onCambiar={cambiarFiltros}
+        onLimpiar={() => cambiarFiltros(FILTROS_VACIOS)}
       />
 
       {cargando && <p className="mt-10 text-center text-slate-500">Cargando jugadores...</p>}
@@ -203,16 +213,28 @@ export default function PaginaJugadores() {
               No se encontraron jugadores con esos filtros.
             </p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {resultado.map((jugador) => (
-                <JugadorCard
-                  key={jugador.id}
-                  jugador={jugador}
-                  onSeleccionar={usuarioComunId ? () => elegirJugador(jugador) : undefined}
-                  seleccionado={jugadoresElegidos.has(jugador.id)}
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {jugadoresPagina.map((jugador) => (
+                  <JugadorCard
+                    key={jugador.id}
+                    jugador={jugador}
+                    rutaPerfil={`/jugadores/${jugador.id}`}
+                    onSeleccionar={usuarioComunId ? () => elegirJugador(jugador) : undefined}
+                    seleccionado={jugadoresElegidos.has(jugador.id)}
+                  />
+                ))}
+              </div>
+              <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-sm">
+                <Paginador
+                  paginaActual={paginaVisible}
+                  totalElementos={resultado.length}
+                  porPagina={JUGADORES_POR_PAGINA}
+                  onCambiar={cambiarPagina}
+                  etiqueta="jugadores"
                 />
-              ))}
-            </div>
+              </div>
+            </>
           )}
         </>
       )}
@@ -279,8 +301,8 @@ export default function PaginaJugadores() {
               {[
                 ['Nacionalidad', jugadorElegido.nacionalidad],
                 ['Pie dominante', jugadorElegido.pieDominante ?? 'Sin dato'],
-                ['Partidos', String(jugadorElegido.partidos)],
-                ['Goles', String(jugadorElegido.goles)],
+                ['Partidos', String(jugadorElegido.partidos ?? 'Sin dato')],
+                ['Goles', String(jugadorElegido.goles ?? 'Sin dato')],
               ].map(([etiqueta, valor]) => (
                 <div key={etiqueta} className="rounded-xl border border-slate-200 p-3">
                   <dt className="text-xs text-slate-500">{etiqueta}</dt>
@@ -288,6 +310,12 @@ export default function PaginaJugadores() {
                 </div>
               ))}
             </dl>
+            <Link
+              to={`/jugadores/${jugadorElegido.id}`}
+              className="mt-4 inline-block text-sm font-bold text-rnfc-red hover:underline"
+            >
+              Ver perfil completo →
+            </Link>
 
             <section className="mt-7">
               <div className="flex items-center justify-between gap-3">

@@ -18,9 +18,9 @@ export interface Jugador {
   dorsal: number;
   clubId: number;
   gestorId?: number;
-  partidos: number;
-  goles: number;
-  competiciones?: number[]; // ids de las competiciones en que aparece (datos de ESPN)
+  partidos: number | null; // null = sin dato
+  goles: number | null;
+  competiciones?: number[]; // ids de las competiciones en que aparece
 }
 
 // Datos del formulario para crear o editar (el id lo asigna la API; partidos y goles no se editan)

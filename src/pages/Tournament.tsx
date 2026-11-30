@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { TournamentBanner } from '../components/TournamentBanner';
+import { idClubPorNombre, obtenerClubesBackend } from '../services/backend';
 import { obtenerClubesLiga as obtenerClubes, obtenerJugadoresLiga as obtenerJugadores } from '../services/espn';
 import { obtenerGoleadores, obtenerPartidos, obtenerPosiciones } from '../services/torneo';
 import type { GoleadorConJugador, PartidoTorneo, PosicionTorneo } from '../types/Torneo';
@@ -28,12 +29,14 @@ export default function Tournament() {
     async function cargarDatos() {
       setCargando(true);
       try {
-        const [datosPosiciones, datosPartidos, datosGoleadores, datosJugadores, clubes] = await Promise.all([
+        const [datosPosiciones, datosPartidos, datosGoleadores, datosJugadores, clubes, clubesBackend] = await Promise.all([
           obtenerPosiciones(),
           obtenerPartidos(),
           obtenerGoleadores(),
           obtenerJugadores(),
           obtenerClubes(),
+          // Solo para enlazar cada club a su ficha; sin backend la tabla se muestra igual
+          obtenerClubesBackend().catch(() => []),
         ]);
         if (!activo) return;
 
@@ -52,7 +55,7 @@ export default function Tournament() {
           if (jugador) goleadoresConJugador.push({ ...goleador, jugador });
         });
 
-        setPosiciones(datosPosiciones);
+        setPosiciones(datosPosiciones.map((fila) => ({ ...fila, clubId: idClubPorNombre(clubesBackend, fila.club) })));
         setPartidos(datosPartidos);
         setGoleadores(goleadoresConJugador);
         setError(null);
@@ -109,7 +112,7 @@ export default function Tournament() {
     .filter((partido) => partido.jornada === jornada)
     .sort((a, b) => a.id - b.id);
   const posicionesOrdenadas = [...posiciones].sort((a, b) => a.posicion - b.posicion);
-  const goleadoresOrdenados = [...goleadores].sort((a, b) => b.jugador.goles - a.jugador.goles);
+  const goleadoresOrdenados = [...goleadores].sort((a, b) => (b.jugador.goles ?? 0) - (a.jugador.goles ?? 0));
 
   return (
     <main className="mx-auto flex w-full max-w-360 flex-1 flex-col space-y-7 px-4 py-7 sm:px-6 lg:px-8">
@@ -177,7 +180,7 @@ export default function Tournament() {
               </table>
             </div>
             <p className="border-t border-slate-100 bg-slate-50/80 px-4 py-3 text-xs text-slate-500">
-              Las fichas locales disponibles son Colo-Colo, U. de Chile, U. Católica y Cobreloa.
+              Haz clic en un club para ver su ficha y su plantilla.
             </p>
           </div>
 

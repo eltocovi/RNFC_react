@@ -3,28 +3,29 @@ import { Link } from 'react-router';
 import TarjetaRanking from '../components/TarjetaRanking';
 import {
   ID_COPA_CHILE,
+  ID_COPA_DE_LA_LIGA,
+  ID_LIGA_ASCENSO,
+  ID_LIGA_FEMENINA,
   ID_LIGA_PRIMERA,
+  ID_LIGA_SEGUNDA,
   ID_SUPERCOPA,
   obtenerEstadisticasPorCompeticion,
+  rutaCompeticion,
 } from '../services/estadisticas';
 import { CATEGORIAS_RANKING } from '../types/Estadistica';
 import type { EstadisticaJugador } from '../types/Estadistica';
 import { calcularRanking, obtenerLider } from '../utils/estadisticas';
 import type { CampoNumerico } from '../utils/estadisticas';
 
-// ruta: página de la competición. Las que no tienen ruta no las cubre la API gratuita
+// ruta: página de la competición (ver rutaCompeticion)
 const COMPETICIONES: { nombre: string; imagen: string; ruta?: string }[] = [
-  { nombre: 'Liga de Primera', imagen: '/assets/liga_primera.png', ruta: '/tournaments' },
-  { nombre: 'Liga de Ascenso', imagen: '/assets/liga_ascenso.png' },
-  { nombre: 'Liga Femenina', imagen: '/assets/liga_femenina.png' },
-  { nombre: 'Liga de Segunda', imagen: '/assets/liga_segunda.png' },
-  { nombre: 'Copa Chile', imagen: '/assets/copa_chile.png', ruta: `/estadisticas?competicion=${ID_COPA_CHILE}` },
-  {
-    nombre: 'Supercopa de Chile',
-    imagen: '/assets/supercopa_chile.png',
-    ruta: `/estadisticas?competicion=${ID_SUPERCOPA}`,
-  },
-  { nombre: 'Copa de la Liga', imagen: '/assets/copaliga_chile.png' },
+  { nombre: 'Liga de Primera', imagen: '/assets/liga_primera.png', ruta: rutaCompeticion(ID_LIGA_PRIMERA) },
+  { nombre: 'Liga de Ascenso', imagen: '/assets/liga_ascenso.png', ruta: rutaCompeticion(ID_LIGA_ASCENSO) },
+  { nombre: 'Liga Femenina', imagen: '/assets/liga_femenina.png', ruta: rutaCompeticion(ID_LIGA_FEMENINA) },
+  { nombre: 'Liga de Segunda', imagen: '/assets/liga_segunda.png', ruta: rutaCompeticion(ID_LIGA_SEGUNDA) },
+  { nombre: 'Copa Chile', imagen: '/assets/copa_chile.png', ruta: rutaCompeticion(ID_COPA_CHILE) },
+  { nombre: 'Supercopa de Chile', imagen: '/assets/supercopa_chile.png', ruta: rutaCompeticion(ID_SUPERCOPA) },
+  { nombre: 'Copa de la Liga', imagen: '/assets/copaliga_chile.png', ruta: rutaCompeticion(ID_COPA_DE_LA_LIGA) },
 ];
 
 // Líderes de la Liga de Primera que se muestran como destacados

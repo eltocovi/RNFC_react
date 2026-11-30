@@ -7,9 +7,10 @@ export default defineConfig(({ mode }) => {
   // Lee el .env (también las variables sin prefijo VITE_, que no llegan al navegador)
   const env = loadEnv(mode, process.cwd(), '');
   const espnApiUrl = env.ESPN_API_URL;
+  const backendApiUrl = env.BACKEND_API_URL;
 
-  if (!espnApiUrl) {
-    throw new Error('Falta ESPN_API_URL en el .env. Copia .env.example como .env.');
+  if (!espnApiUrl || !backendApiUrl) {
+    throw new Error('Faltan ESPN_API_URL o BACKEND_API_URL en el .env. Copia .env.example como .env.');
   }
 
   return {
@@ -35,6 +36,12 @@ export default defineConfig(({ mode }) => {
           target: espnApiUrl,
           changeOrigin: true,
           rewrite: (ruta) => ruta.replace(/^\/espn/, ''),
+        },
+        // Backend (Spring Boot): /backend/api/jugadores -> BACKEND_API_URL/api/jugadores
+        '/backend': {
+          target: backendApiUrl,
+          changeOrigin: true,
+          rewrite: (ruta) => ruta.replace(/^\/backend/, ''),
         },
       },
     },

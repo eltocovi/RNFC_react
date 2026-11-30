@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
-// Misma lista que la página de jugadores, para encontrar a todos los elegidos
-import {
-  obtenerClubesCompeticiones as obtenerClubes,
-  obtenerJugadoresCompeticiones as obtenerJugadores,
-} from '../services/estadisticas';
+// Misma lista que la página de jugadores (backend), para encontrar a todos los elegidos
+import { obtenerCatalogo } from '../services/backend';
 import type { Club } from '../types/Club';
 import type { Jugador, JugadorConClub, Posicion } from '../types/Jugador';
 import {
@@ -36,7 +33,7 @@ export default function UltimateTeam({ usuarioId }: { usuarioId: number }) {
       setCargando(true);
       setErrorCarga('');
       try {
-        const [listaJugadores, clubes] = await Promise.all([obtenerJugadores(), obtenerClubes()]);
+        const { jugadores: listaJugadores, clubes } = await obtenerCatalogo();
         if (!activo) return;
         const clubesPorId = new Map<number, Club>(clubes.map((club) => [club.id, club]));
         setJugadores(

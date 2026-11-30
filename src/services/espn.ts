@@ -14,13 +14,6 @@ export const SUPERCOPA_ESPN = import.meta.env.VITE_ESPN_SUPERCOPA || 'chi.super_
 const urlSitio = (liga: string) => `/espn/site/v2/sports/soccer/${liga}`;
 const urlTabla = (liga: string) => `/espn/v2/sports/soccer/${liga}/standings`;
 
-// Clubes de ESPN que tienen ficha local en /clubs/:id (id ESPN -> id en db.json)
-const CLUB_LOCAL_POR_ESPN: Record<string, number> = {
-  '2688': 1, // Colo-Colo
-  '4139': 2, // U. de Chile
-  '885': 3, // U. Católica
-};
-
 const POSICION_POR_CODIGO: Record<string, Posicion> = {
   G: 'Arquero',
   D: 'Defensa',
@@ -270,7 +263,6 @@ export async function obtenerPosicionesLiga(liga = LIGA_ESPN): Promise<PosicionT
       posicion: dato('rank') || indice + 1,
       club: nombreCorto(equiposPorId.get(id) ?? { ...entrada.team, shortDisplayName: entrada.team.displayName }),
       abreviatura: entrada.team.abbreviation,
-      clubId: CLUB_LOCAL_POR_ESPN[id],
       pj: dato('gamesPlayed'),
       pg: dato('wins'),
       pe: dato('ties'),
@@ -322,25 +314,11 @@ export async function obtenerPartidosLiga(liga = LIGA_ESPN): Promise<PartidoTorn
   return [...partidos.values()];
 }
 
-// Ids de los clubes que jugaron la competición: los de la lista de equipos y sus rivales.
-// En la Supercopa ESPN solo lista a los finalistas; los semifinalistas salen del calendario
-export async function obtenerIdsClubesParticipantes(liga: string): Promise<number[]> {
-  const calendarios = await obtenerCalendarios(liga);
-  const ids = new Set<number>();
-  for (const { equipo, eventos } of calendarios) {
-    ids.add(Number(equipo.id));
-    for (const evento of eventos) {
-      for (const competidor of evento.competitions[0]?.competitors ?? []) ids.add(Number(competidor.team.id));
-    }
-  }
-  return [...ids];
-}
-
 export async function obtenerGoleadoresLiga(liga = LIGA_ESPN, limite = 10): Promise<GoleadorTorneo[]> {
   const jugadores = await obtenerJugadoresLiga(liga);
   return jugadores
-    .filter((jugador) => jugador.goles > 0)
-    .sort((a, b) => b.goles - a.goles)
+    .filter((jugador) => (jugador.goles ?? 0) > 0)
+    .sort((a, b) => (b.goles ?? 0) - (a.goles ?? 0))
     .slice(0, limite)
     .map((jugador) => ({ id: jugador.id, jugadorId: jugador.id }));
 }

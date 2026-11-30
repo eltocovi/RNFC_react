@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { JugadorConClub, Posicion } from '../types/Jugador';
 import { calcularEdad } from '../utils/jugadores';
 
@@ -10,12 +11,14 @@ const COLOR_POSICION: Record<Posicion, string> = {
 
 interface Props {
   jugador: JugadorConClub;
+  rutaPerfil?: string; // si se indica, el nombre lleva al perfil del jugador
   onSeleccionar?: () => void;
   seleccionado?: boolean;
 }
 
-export default function JugadorCard({ jugador, onSeleccionar, seleccionado = false }: Props) {
+export default function JugadorCard({ jugador, rutaPerfil, onSeleccionar, seleccionado = false }: Props) {
   const { club } = jugador;
+  const nombre = `${jugador.nombre} ${jugador.apellido}`;
 
   return (
     <article className="flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
@@ -24,15 +27,21 @@ export default function JugadorCard({ jugador, onSeleccionar, seleccionado = fal
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${COLOR_POSICION[jugador.posicion]}`}>
           {jugador.posicion}
         </span>
-        <span className="text-2xl font-black text-rnfc-rojo">#{jugador.dorsal}</span>
+        {jugador.dorsal > 0 && <span className="text-2xl font-black text-rnfc-rojo">#{jugador.dorsal}</span>}
       </div>
 
       {/* Nombre y club */}
       <h3 className="mt-3 text-lg leading-tight font-bold text-rnfc-azul">
-        {jugador.nombre} {jugador.apellido}
+        {rutaPerfil ? (
+          <Link to={rutaPerfil} className="hover:text-rnfc-red hover:underline">
+            {nombre}
+          </Link>
+        ) : (
+          nombre
+        )}
       </h3>
       <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
-        {club && <img src={club.escudo} alt="" className="h-5 w-5 object-contain" />}
+        {club?.escudo && <img src={club.escudo} alt="" className="h-5 w-5 object-contain" />}
         <span>{club?.nombreCorto ?? 'Sin club'}</span>
       </div>
 
@@ -46,9 +55,14 @@ export default function JugadorCard({ jugador, onSeleccionar, seleccionado = fal
         </dd>
         <dt className="text-slate-500">Pie dominante</dt>
         <dd className="text-right font-semibold">{jugador.pieDominante ?? 'Sin dato'}</dd>
-        <dt className="text-slate-500">Partidos jugados</dt>
-        <dd className="text-right font-semibold">{jugador.partidos}</dd>
+        <dt className="text-slate-500">{jugador.partidos != null ? 'Partidos jugados' : 'Goles'}</dt>
+        <dd className="text-right font-semibold">{jugador.partidos ?? jugador.goles ?? 'Sin dato'}</dd>
       </dl>
+      {rutaPerfil && (
+        <Link to={rutaPerfil} className="mt-3 text-sm font-bold text-rnfc-red hover:underline">
+          Ver perfil →
+        </Link>
+      )}
       {onSeleccionar && (
         <button
           type="button"
