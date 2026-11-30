@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import TarjetaRanking from '../components/TarjetaRanking';
-import { buscarIdJugador } from '../services/backend';
+import { buscarIdJugador, obtenerClubesBackend } from '../services/backend';
 import {
   ID_COPA_CHILE,
   ID_COPA_DE_LA_LIGA,
@@ -51,6 +51,20 @@ export default function Home() {
   const [errorEstadisticas, setErrorEstadisticas] = useState<string | null>(null);
   // Id en el registro (backend) de cada destacado, para enlazar a su perfil
   const [idsPerfil, setIdsPerfil] = useState<Map<string, number>>(new Map());
+  const [totalClubes, setTotalClubes] = useState<number | null>(null);
+
+  // Cantidad de clubes registrados en el backend (la misma lista de /clubs)
+  useEffect(() => {
+    let activo = true;
+    obtenerClubesBackend()
+      .then((clubes) => {
+        if (activo) setTotalClubes(clubes.length);
+      })
+      .catch(() => undefined);
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   // Rankings de la Liga de Primera: mismos datos que la página /estadisticas
   useEffect(() => {
@@ -161,7 +175,7 @@ export default function Home() {
 
             <dl className="mt-10 grid max-w-xl grid-cols-3 gap-3">
               {[
-                { dato: '16', texto: 'Clubes' },
+                { dato: totalClubes === null ? '—' : String(totalClubes), texto: 'Clubes' },
                 { dato: '7', texto: 'Competiciones' },
                 { dato: '3', texto: 'Perfiles' },
               ].map((item) => (
