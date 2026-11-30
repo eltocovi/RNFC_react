@@ -98,13 +98,25 @@ interface RespuestaTabla {
   }[];
 }
 
+// Reintenta los fallos puntuales de ESPN antes de mostrar el error
+async function obtenerConReintentos<T>(url: string, intentos = 3): Promise<T> {
+  for (let intento = 1; ; intento++) {
+    try {
+      return await obtenerJson<T>(url);
+    } catch (error) {
+      if (intento >= intentos) throw error;
+      await new Promise((resolver) => setTimeout(resolver, 500 * intento));
+    }
+  }
+}
+
 // Cada URL se pide una sola vez por sesión: varias páginas usan los mismos planteles
 const cache = new Map<string, Promise<unknown>>();
 
 function pedir<T>(url: string): Promise<T> {
   let peticion = cache.get(url) as Promise<T> | undefined;
   if (!peticion) {
-    peticion = obtenerJson<T>(url);
+    peticion = obtenerConReintentos<T>(url);
     cache.set(url, peticion);
     // Si falla, se borra para que "Reintentar" vuelva a pedirla
     peticion.catch(() => cache.delete(url));
